@@ -96,6 +96,7 @@ function liveState() {
   const middle = (from, size) => eyes.reduce((sum, eye) => sum + eye[from] + eye[size] / 2, 0) / eyes.length;
   const says = [...document.querySelectorAll('.say')].filter((text) => styleOf(text).display !== 'none' && styleOf(text).opacity === '1');
   const isVisible = (name) => styleOf(document.querySelector(name)).opacity === '1';
+  const rightEnd = (name) => Math.max(...[...document.querySelectorAll(name)].map((part) => part.getBoundingClientRect().right));
   const { m41: lookX, m42: lookY } = new DOMMatrix(styleOf(document.querySelector('.look')).transform); // the eyes move inside the head too
   return {
     mood: {
@@ -106,6 +107,7 @@ function liveState() {
     headHeight: document.querySelector('.me').getBoundingClientRect().height,
     eyes: { x: middle('left', 'width'), y: middle('top', 'height'), lookX, lookY },
     handY: document.querySelector('.left-hand').getBoundingClientRect().top,
+    farEyeIsInside: rightEnd('.lid') < rightEnd('.column') + 1,
   };
 }
 
@@ -211,6 +213,7 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, la
     assert.ok(left.eyes.x < right.eyes.x - 80, `left and right: ${left.eyes.x} ${right.eyes.x}`);
     assert.ok(up.eyes.lookY < -4 && down.eyes.lookY > 4 && left.eyes.lookX < -4 && right.eyes.lookX > 4, 'the eyes look away from the mouse');
     assert.ok(up.handY < down.handY - 40, 'the hands follow the mouse up and down');
+    for (const y of [10, 160, 320]) assert.ok((await look(840, y)).farEyeIsInside, 'the far eye goes over the edge of the head');
     const overTheHead = [await look(214, 10), await look(214, 160), await look(305, 230), await look(214, 325), await look(370, 160)].map(({ mood }) => mood.says);
     assert.deepEqual(overTheHead, ['awake', 'face', 'face', 'awake', 'awake'], 'above the head, on the face, at the edge of the face, under the head, next to the head');
     await page.emulateMedia({ reducedMotion: 'reduce' });

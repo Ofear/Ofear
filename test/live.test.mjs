@@ -34,7 +34,7 @@ test('every cell has a place and a rule for the mouse', () => {
 });
 
 test('the corner of the diagram, the stage and the cells belong together, on a computer and on a phone', () => {
-  for (const [device, width, height] of [['all', 846, 330], ['not all', 360, 450]]) {
+  for (const [device, width, height] of [['all', 846, 330], ['not all', 360, 456]]) {
     const rules = themeCSS.split(`@media ${device} and (hover:hover) and (pointer:fine){`)[1];
     assert.ok(rules.startsWith(`.corner{transform:translate(${width - 1}px,${height - 1}px)!important}`), device);
     for (const part of ['.m foreignObject', '.st']) assert.ok(rules.includes(`${part}{width:${width}px;height:${height}px}`), `${device} ${part}`);

@@ -27,6 +27,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      # New words or a new look: "Wake up" draws the README again, but its push starts no new tests. So the README is drawn here too.
+      - run: node src/wake.mjs "$GITHUB_REPOSITORY_OWNER" pictures README.md
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: npm test
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium firefox webkit

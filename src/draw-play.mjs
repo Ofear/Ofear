@@ -47,7 +47,7 @@ function fields() {
 // While the mouse is over this field, the head and the eyes turn to it.
 function lookAt({ name, sideways, down }) {
   const turn = (share, most) => short(Math.sin(Math.max(-1, Math.min(1, share)) * (Math.PI / 2)) * most);
-  const pose = { yaw: `${turn(sideways, 40)}deg`, tip: `${turn(down, 24)}deg`, 'look-x': turn(sideways, 11), 'look-y': turn(down, 9) };
+  const pose = { yaw: `${turn(sideways, 36)}deg`, tip: `${turn(down, 24)}deg`, 'look-x': turn(sideways, 8), 'look-y': turn(down, 9) };
   return `#${name}:hover~#me{${poseRules(pose)}}`;
 }
 

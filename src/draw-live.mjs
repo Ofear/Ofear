@@ -15,7 +15,7 @@ export const MOST_HAIRS_HERE = 100;
 
 export const COMPUTER = { width: 846, height: 330, middle: { x: 214, y: 162 }, zoom: 1.2, words: { x: 452, y: 108, big: 30, small: 16 }, sleep: { x: 1, y: 32, hush: 21, call: 21 } };
 // On a phone there is room between the words and the head for a lot of hair.
-export const PHONE = { width: 360, height: 450, middle: { x: 180, y: 231 }, zoom: 1, words: { x: 8, y: 38, big: 26, small: 14.5 }, sleep: { x: 8, y: 28, hush: 15, call: 18 } };
+export const PHONE = { width: 360, height: 456, middle: { x: 180, y: 236 }, zoom: 1, words: { x: 8, y: 42, big: 26, small: 14.5 }, sleep: { x: 8, y: 28, hush: 15, call: 18 } };
 // The stage is full of invisible cells. The cell under the mouse gives the numbers --x (its column) and --y (its row).
 const COLUMNS = 30, ROWS = 11;
 const CELL = { width: COMPUTER.width / COLUMNS, height: COMPUTER.height / ROWS };
@@ -34,7 +34,7 @@ function drawStage(year, starCount) {
   const say = (state) => {
     const [bigLine, ...smallLines] = LIVE_WORDS[state];
     return `<text class='say ${state}' aria-hidden=true><tspan class=big>${bigLine}</tspan>`
-      + `${smallLines.map((line) => `<tspan class=small x=0 dy=26>${line}</tspan>`).join('')}</text>`;
+      + `${smallLines.map((line, i) => `<tspan class=small x=0 dy=${i ? 24 : 30}>${line}</tspan>`).join('')}</text>`;
   };
   // On a computer both parts stand in one line at the top. So the call is on the first screen of a laptop too.
   const sleep = (state, newLine = '') => {
@@ -89,10 +89,11 @@ const SLEEP_RULES = `
 @keyframes breathe{from{translate:0 2px}to{translate:0 -6px}}`;
 
 // Awake: the head, the eyes and the hands turn to the mouse. --mx and --my tell how far the mouse is from the middle of the head.
+// The head never turns more than about 38 degrees. With more, the far eye goes over the edge of the head.
 // "float" is the same move as "breathe". A new name starts the move again, also when "breathe" already rests.
 const AWAKE_RULES = `
-.st:hover .me{--open:1;--yaw:calc(.74*atan(var(--mx)/240));--tip:calc(.7*atan(var(--my)/240))}
-.st:hover .me{--look-x:calc(11*sin(atan(var(--mx)/130)));--look-y:calc(10*sin(atan(var(--my)/90)))}
+.st:hover .me{--open:1;--yaw:calc(.55*atan(var(--mx)/190));--tip:calc(.7*atan(var(--my)/240))}
+.st:hover .me{--look-x:calc(8*sin(atan(var(--mx)/130)));--look-y:calc(10*sin(atan(var(--my)/90)))}
 .st:hover .me{--left-x:clamp(-165,var(--mx) + 40,-146);--right-x:clamp(146,var(--mx) - 40,165)}
 .st:hover .me{--left-y:clamp(-72,46 + var(--my)*.6,72);--right-y:var(--left-y)}
 .st:hover .me,.st:hover .me g,.st:hover .shine{transition:transform .3s cubic-bezier(.2,.8,.3,1),opacity .25s}
