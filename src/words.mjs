@@ -80,7 +80,7 @@ export const FACTS = {
   },
   phone: { label: 'your phone', apple: 'iPhone', other: 'not an iPhone. Rebel.' },
   browser: { label: 'your browser', chrome: 'Chromium, like everybody', firefox: 'Firefox. Respect.', safari: 'WebKit. Smooth.' },
-  screen: { label: 'your screen', dark: 'dark mode. Good taste.', light: 'light mode. My eyes!' },
+  screen: { label: 'your screen', dark: 'dark mode. Good taste.', light: 'light mode. My eyes!', safari: 'a secret. WebKit hides it.' },
   languages: { label: 'your languages', unknown: 'one I do not know yet' },
   scripts: { label: 'my scripts', none: 'none. GitHub blocks them.' },
   server: { label: 'my server', none: 'none. I am a picture.' },

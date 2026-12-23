@@ -50,7 +50,7 @@ export function drawFacts({ facts, device, width }) {
   const rows = [
     machineRow(device),
     [browser.label, [wordsByRule({ chrome: browser.chrome, firefox: browser.firefox, safari: browser.safari })]],
-    [screen.label, [wordsByRule({ dark: screen.dark, light: screen.light })]],
+    [screen.label, [wordsByRule({ 'dark not-safari': screen.dark, 'light not-safari': screen.light, safari: screen.safari })]],
     [languages.label, []],
     [scripts.label, [scripts.none]],
     [server.label, [server.none]],

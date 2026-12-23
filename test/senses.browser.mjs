@@ -15,13 +15,16 @@ const COMPUTER_WORDS = FACTS.computer[{ win32: 'windows', darwin: 'mac', linux: 
 const browsers = [
   {
     name: 'chromium', engine: chromium, launch: { channel: 'chromium', args: ['--accept-lang=fr-FR,fr,en'] },
-    browserWords: FACTS.browser.chrome, languages: ['français', 'English'],
+    browserWords: FACTS.browser.chrome, screenWords: FACTS.screen, languages: ['français', 'English'],
   },
   {
     name: 'firefox', engine: firefox, launch: { firefoxUserPrefs: { 'intl.accept_languages': 'fr-FR,fr,en' } },
-    browserWords: FACTS.browser.firefox, languages: ['français', 'English'],
+    browserWords: FACTS.browser.firefox, screenWords: FACTS.screen, languages: ['français', 'English'],
   },
-  { name: 'webkit', engine: webkit, launch: {}, page: { locale: 'fr-FR' }, browserWords: FACTS.browser.safari, languages: ['français'] },
+  {
+    name: 'webkit', engine: webkit, launch: {}, page: { locale: 'fr-FR' }, browserWords: FACTS.browser.safari,
+    screenWords: { dark: FACTS.screen.safari, light: FACTS.screen.safari }, languages: ['français'],
+  },
 ];
 
 const addressOf = (svg) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
@@ -47,6 +50,18 @@ function visibleWords() {
   return [...document.querySelectorAll('text, tspan')].flatMap((part) => [...part.childNodes]
     .filter((node) => node.nodeType === Node.TEXT_NODE && node.data.trim() && !part.closest('.card') && isClear(part) && isPainted(part, node))
     .map((node) => node.data.trim()));
+}
+
+// Runs in the browser. How well can people read the words on a dark or light page of GitHub? 21 is the best, 1 is not visible.
+function contrastOfWords(colorScheme) {
+  const lightOf = (color) => {
+    const [red, green, blue] = color.match(/\d+/g).map((part) => (part / 255 <= 0.03928 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const screen = getComputedStyle(document.querySelector('.screen'));
+  const page = screen.display === 'none' ? { dark: 'rgb(13, 17, 23)', light: 'rgb(255, 255, 255)' }[colorScheme] : screen.fill;
+  const [more, less] = [lightOf(getComputedStyle(document.querySelector('.hello')).fill), lightOf(page)].toSorted((a, b) => b - a);
+  return (more + 0.05) / (less + 0.05);
 }
 
 // Runs in the browser. Stops the film at one second.
@@ -122,7 +137,7 @@ function liveState() {
   };
 }
 
-function testBrowser({ name, engine, launch, page: pageOptions, browserWords, languages }) {
+function testBrowser({ name, engine, launch, page: pageOptions, browserWords, screenWords, languages }) {
   let browser;
   before(async () => { browser = await engine.launch(launch); });
   after(() => browser.close());
@@ -134,8 +149,8 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, la
     await page.evaluate(async () => { document.documentElement.getBoundingClientRect(); await document.fonts.ready; });
     return page;
   }
-  const facts = (screenWords) => [
-    FACTS.languages.label, ...languages, FACTS.screen.label, screenWords, FACTS.computer.label, COMPUTER_WORDS,
+  const facts = (colorScheme) => [
+    FACTS.languages.label, ...languages, FACTS.screen.label, screenWords[colorScheme], FACTS.computer.label, COMPUTER_WORDS,
     FACTS.browser.label, browserWords, FACTS.scripts.label, FACTS.scripts.none, FACTS.server.label, FACTS.server.none,
   ];
 
@@ -143,7 +158,8 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, la
     test(`${name} says only true things in ${colorScheme} mode`, async () => {
       const page = await open(addressOf(drawWake({ ...story, still: true })), { colorScheme });
       const seen = await page.evaluate(visibleWords);
-      assert.deepEqual(seen.toSorted(), ['Bonjour.', 'Je te vois.', ...facts(FACTS.screen[colorScheme])].toSorted());
+      assert.deepEqual(seen.toSorted(), ['Bonjour.', 'Je te vois.', ...facts(colorScheme)].toSorted());
+      assert.ok(await page.evaluate(contrastOfWords, colorScheme) > 7, 'the words are hard to read on this page');
     });
   }
 
@@ -165,10 +181,10 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, la
       [1, '.flying', []],
       [4, '.flying', []],
       [7.8, '.living', ['Bonjour.', 'Je te vois.']],
-      [WORDS.hello[1] - 1, '.living', ['Bonjour.', 'Je te vois.', ...facts(FACTS.screen.dark)]],
+      [WORDS.hello[1] - 1, '.living', ['Bonjour.', 'Je te vois.', ...facts('dark')]],
       [WORDS.goodbye[1] - 1, '.living', GOODBYE],
       [AWAKE.to + 1, '.flying', []],
-      [9999, '.living', ['Bonjour.', 'Je te vois.', ...facts(FACTS.screen.dark)]], // after the last time it rests, and it is awake
+      [9999, '.living', ['Bonjour.', 'Je te vois.', ...facts('dark')]], // after the last time it rests, and it is awake
     ];
     for (const [second, body, words] of moments) {
       await page.evaluate(stopAt, second);

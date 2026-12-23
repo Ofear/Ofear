@@ -1,12 +1,12 @@
 // The main picture: the graph, the flying squares, the living body and the words.
-import { COLOR_STYLE, GLOW } from '../robot/colors.mjs';
+import { COLOR_STYLE, DARK_COLORS, GLOW } from '../robot/colors.mjs';
 import { clockOf } from '../film/clock.mjs';
 import { drawFacts, drawGreetings } from './draw-words.mjs';
 import { AWAKE, EYES_WAKE, FILM_SECONDS, LEAVE, REST_AT, RETURN, STILL_POSE, WORDS, wakeFilm } from '../film/film-wake.mjs';
 import { drawFlight } from '../film/flight.mjs';
 import { hairStyle } from '../robot/hair.mjs';
 import { drawLiving, holdPose, livingStyle, moveByFilm } from '../robot/living.mjs';
-import { senseStyle } from '../senses.mjs';
+import { IN_SAFARI, senseStyle } from '../senses.mjs';
 import { squaresOf } from '../robot/squares.mjs';
 import { STAGES, homeOf } from '../film/stage.mjs';
 import { drawLines, short } from './text.mjs';
@@ -68,21 +68,34 @@ function drawCard(year, stage) {
 <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="6" fill="none" stroke="var(--line)"/>${stage.hasLabels ? drawLabels(year, stage) : ''}</g>`;
 }
 
+// Safari does not tell a picture if the page is dark. Dark words on a dark page are not visible. So there the film has its own dark screen.
+function drawSafariScreen({ width, height }) {
+  const size = 0.96, edge = (length) => short((length * (1 - size)) / 2);
+  return {
+    style: `${IN_SAFARI}{:root{${DARK_COLORS}}.stage{transform:translate(${edge(width)}px,${edge(height)}px) scale(${size})}}`,
+    svg: `<rect class="safari screen" width="${width}" height="${height}" rx="12" fill="#0d1117"/>`,
+  };
+}
+
 export function drawWake({ year, starCount = 0, shape = 'wide', still = false }) {
   const stage = STAGES[shape];
   const { middle, width, height, zoom } = stage;
   const clock = clockOf(FILM_SECONDS, REST_AT);
   const squares = squaresOf(year.days, stage);
   const flight = still ? { style: '', svg: '' } : drawFlight(squares, stage, clock);
+  const safariScreen = drawSafariScreen(stage);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img">
 <title>A year of contributions wakes up, becomes a small creature, and looks back at you</title>
 <style><![CDATA[${COLOR_STYLE}
 .fading{fill:url(#fade)}
 ${senseStyle()}
+${safariScreen.style}
 ${livingStyle(stage)}
 ${still ? holdPose(STILL_POSE) : filmStyle(squares, stage, clock)}
 ${flight.style}]]></style>
 ${GLOW}
+${safariScreen.svg}
+<g class="stage">
 ${still ? '' : drawCard(year, stage)}
 <ellipse class="shadow" cx="${middle.x}" cy="${short(middle.y + 126 * zoom)}" rx="${short(84 * zoom)}" ry="8"/>
 ${flight.svg}
@@ -90,6 +103,7 @@ ${flight.svg}
 ${drawGreetings(stage)}
 ${drawFacts(stage)}
 ${still ? '' : drawLines('goodbye', GOODBYE, stage.text, stage.goodbye)}
+</g>
 </svg>
 `;
 }

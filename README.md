@@ -42,11 +42,11 @@ Everybody gets the same files. Your own browser picks what to show, and nothing 
 | --- | --- |
 | your computer | Windows, Mac and Linux have different fonts. If a font is missing, a very wide space pushes the wrong word out of the picture. |
 | your browser | Firefox and Safari each know a CSS rule that the others do not know. No rule? Then it is Chromium. |
-| dark or light mode | The `prefers-color-scheme` rule works inside a picture too, and it follows your GitHub theme. |
+| dark or light mode | The `prefers-color-scheme` rule works inside a picture too, and it follows your GitHub theme. Only Safari hides it, so there Yomi brings its own dark screen. |
 | your languages | SVG has had a `systemLanguage` rule since 2001. Safari tells only your first language. |
 | your mouse | The sleeping Yomi is a Mermaid diagram, like the flowcharts in other READMEs. A diagram can bring its own CSS, and CSS feels the mouse. |
 
-You think that the words are fixed? Change GitHub to the other theme, dark or light. Load the page again, and look.
+You think that the words are fixed? Open this page in another browser, and look.
 
 The squares are real. Once a day a small script reads my contribution graph and draws the film again. The sleeping Yomi gets its new days once a month. The brightest days become the eyes and the hands, the other days become the head, and each star is one hair, until the head is full.
 

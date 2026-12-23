@@ -19,10 +19,11 @@ export const bodyColor = (name) => BODY[name] ?? LIGHT[name];
 const TEXT_FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif';
 
 const variables = (colors) => Object.entries(colors).map(([name, value]) => `--${name}:${value}`).join(';');
+export const DARK_COLORS = variables(DARK);
 
 // "color-scheme" gives the picture a dark page when somebody opens it alone in dark mode.
 export const COLOR_STYLE = `:root{color-scheme:light dark;${variables({ ...BODY, ...LIGHT })}}
-@media (prefers-color-scheme:dark){:root{${variables(DARK)}}}
+@media (prefers-color-scheme:dark){:root{${DARK_COLORS}}}
 text{font-family:${TEXT_FONT};fill:var(--text)}.soft{fill:var(--soft)}.green{fill:var(--green)}
 ${SQUARE_COLORS.map((color) => `.${color}{fill:var(--${color});stroke:var(--${color})}`).join('')}
 .back{fill:var(--back)}.shine{fill:var(--shine)}.shadow{fill:var(--shade)}`;

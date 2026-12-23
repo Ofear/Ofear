@@ -4,11 +4,14 @@ import { readFileSync } from 'node:fs';
 
 const readFont = (name) => readFileSync(new URL(`../assets/${name}.woff2`, import.meta.url)).toString('base64');
 
+// Safari, and every browser on an iPhone.
+export const IN_SAFARI = '@supports (background:-webkit-named-image(i)) or (font:-apple-system-body)';
+
 // Firefox and Safari each know a CSS rule that the others do not know. No rule? Then it is Chromium.
 const BROWSER_STYLE = `.dark,.firefox,.safari,.apple-touch{display:none}
 @media (prefers-color-scheme:dark){.dark{display:inline}.light{display:none}}
 @supports (-moz-orient:inline){.firefox{display:inline}.chrome{display:none}}
-@supports (background:-webkit-named-image(i)) or (font:-apple-system-body){.safari{display:inline}.chrome,.not-safari{display:none}}
+${IN_SAFARI}{.safari{display:inline}.chrome,.not-safari{display:none}}
 @supports (-webkit-touch-callout:none){.apple-touch{display:inline}.not-apple-touch{display:none}}`;
 
 // The fonts of a computer tell its system. A space has no ink, so spaces work as gates before a word.
