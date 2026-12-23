@@ -1,5 +1,5 @@
 // Turns a year of days into a body. Every day is one square, and every square gets one place.
-// Green days become the eyes, then the hands, then the cheeks. Quiet days become the head.
+// Green days become the eyes, then the hands. Quiet days become the head.
 
 export const TILE = 11;
 
@@ -9,7 +9,6 @@ const BANDS = [-0.66, -0.3, 0.3, 0.66];
 
 const EYE_ROWS = ['.###.', '#####', '#####', '#####', '#####', '.###.'];
 const HAND_ROWS = ['.##', '###', '###'];
-const CHEEK_ROWS = ['##'];
 const EYE_STEP = 9.8, EYE_HALF = 4.65;
 const HAND_STEP = 10.5, HAND_HALF = 4.95;
 export const EYE_TOP = ((EYE_ROWS.length - 1) / 2) * EYE_STEP;
@@ -53,7 +52,6 @@ const inPairs = (cells, build) => cells.flatMap((cell) => [build(cell, -1), buil
 const smileLift = (dx) => 0.34 + 0.44 * (1 - (dx / EYE_HALF_WIDTH) ** 2);
 const eyePlaces = () => inPairs(cellsOf(EYE_ROWS), ({ column, dx, dy }, side) => ({ part: 'eye', side, half: EYE_HALF, column, dx: dx * EYE_STEP, dy: dy * EYE_STEP, lift: smileLift(dx * EYE_STEP) }));
 const handPlaces = () => inPairs(cellsOf(HAND_ROWS), ({ dx, dy }, side) => ({ part: 'hand', side, half: HAND_HALF, dx: dx * HAND_STEP * side, dy: dy * HAND_STEP }));
-const cheekPlaces = () => inPairs(cellsOf(CHEEK_ROWS), ({ dx, dy }, side) => ({ part: 'cheek', side, half: EYE_HALF, dx: dx * EYE_STEP + side * 6, dy: 46 + dy * EYE_STEP }));
 
 // The best straight line through points [x, y].
 function fitLine(points) {
@@ -98,21 +96,23 @@ function headPlaces(count) {
 
 // The two eyes start from two bright days that are far from each other in the graph.
 export function pickEyeDays(days) {
-  const [first, ...others] = days.filter((day) => day.count > 0).sort((a, b) => b.count - a.count);
-  if (others.length === 0) return first ? [first] : [];
+  const [first, ...others] = brightestFirst(days);
   const second = others.find((day) => Math.abs(day.week - first.week) >= 8) ?? others[0];
   return [first, second].sort((a, b) => a.week - b.week);
 }
 
+const brightestFirst = (days) => [...days].sort((a, b) => b.count - a.count);
+
 export function buildBody(days) {
   const eyeDays = pickEyeDays(days);
-  const greenDays = [...eyeDays, ...days.filter((day) => day.count > 0 && !eyeDays.includes(day)).sort((a, b) => b.count - a.count)];
-  const quietDays = days.filter((day) => day.count === 0);
-  const special = [...eyePlaces(), ...handPlaces(), ...cheekPlaces()].slice(0, greenDays.length);
-  const rest = [...greenDays.slice(special.length), ...quietDays];
+  const queue = [...eyeDays, ...brightestFirst(days.filter((day) => !eyeDays.includes(day)))];
+  const eyesAndHands = [...eyePlaces(), ...handPlaces()];
+  const rest = queue.slice(eyesAndHands.length);
+  // The quiet days sit in the middle of the head, so the dark glass stays dark. Green days go to the edge.
   const head = headPlaces(rest.length);
   return [
-    ...rest.map((day, i) => ({ day, place: head[i] })),
-    ...greenDays.slice(0, special.length).map((day, i) => ({ day, place: special[i] })),
+    ...rest.reverse().map((day, i) => ({ day, place: head[i] })),
+    ...eyesAndHands.map((place, i) => ({ day: queue[i], place })),
   ];
 }
+export const EYE_AND_HAND_COUNT = eyePlaces().length + handPlaces().length;

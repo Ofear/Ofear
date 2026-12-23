@@ -40,19 +40,18 @@ function headShape({ plate, y, halfWidth, halfHeight }, pose) {
   ];
 }
 
-function faceShape({ part, side, dx, dy, half }, pose) {
+function eyeShape({ side, dx, dy, half }, pose) {
   const { point, right, down } = eyePatch(side);
-  const open = part === 'eye' ? pose.open : 1;
   return [
-    ...rotate(point.map((value, i) => value + right[i] * dx + down[i] * dy * open), pose),
+    ...rotate(point.map((value, i) => value + right[i] * dx + down[i] * dy * pose.open), pose),
     ...rotate(right.map((value) => value * half), pose),
-    ...rotate(down.map((value) => value * half * open), pose),
+    ...rotate(down.map((value) => value * half * pose.open), pose),
   ];
 }
 
 const handShape = ({ side, dx, dy, half }, pose) => [side * pose.handX + dx, pose.handY + dy, half, 0, 0, half];
 
-const shapeOf = { head: headShape, eye: faceShape, cheek: faceShape, hand: handShape };
+const shapeOf = { head: headShape, eye: eyeShape, hand: handShape };
 
 function shapeInBody(place, pose, stage) {
   const shape = shapeOf[place.part](place, pose).map((value, i) => value * stage.zoom * (i % 2 ? pose.stretch : 2 - pose.stretch));

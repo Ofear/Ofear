@@ -1,4 +1,6 @@
 // What the creature says. The browser picks the greeting in the language of the visitor.
+import { EYE_AND_HAND_COUNT } from './body.mjs';
+import { MOST_HAIRS } from './hair.mjs';
 
 export const GREETINGS = [
   { codes: 'he', hello: 'שלום.', see: 'אני רואה אותך.', name: 'עברית', rightToLeft: true },
@@ -46,17 +48,27 @@ const COUNTRIES = {
 };
 export const languageCodes = (codes) => codes.split(',').flatMap((code) => [code, ...(COUNTRIES[code] ?? '').split(' ').filter(Boolean).map((country) => `${code}-${country}`)]).join(',');
 
-// The story after the greeting. Every number in it comes from the real year.
+// The story after the greeting. Every number in it comes from the real year, and every line must stay true for any year.
 export function storyLines({ owner, dayCount, greenDayCount, starCount }) {
-  const count = (number, word) => `${number} ${word}${number === 1 ? '' : 's'}`;
-  const hair = starCount === 0
-    ? ['I have no hair yet.', 'One star on GitHub', 'grows one hair.']
-    : [`${count(starCount, 'star')}, ${count(starCount, 'hair')}.`, 'Give me a star and', 'I grow one more.'];
   return [
     ['I am Yomi.', `I am made of ${owner}’s`, `last ${dayCount} days.`],
-    [`The ${greenDayCount} green days are`, 'my eyes and my hands.'],
+    greenLines(greenDayCount),
     [`${owner} gives`, 'computers senses.'],
-    hair,
+    hairLines(starCount),
     ['Now scroll down.', `${owner} built more`, 'like me.'],
   ];
+}
+
+const count = (number, word) => `${number} ${word}${number === 1 ? '' : 's'}`;
+
+function greenLines(days) {
+  if (days === 0) return ['No green days yet.', 'I am awake anyway.'];
+  if (days < EYE_AND_HAND_COUNT) return [count(days, 'green day'), `light${days === 1 ? 's' : ''} up my eyes.`];
+  return [`${days} green days gave me`, 'my eyes and my hands.'];
+}
+
+function hairLines(stars) {
+  if (stars === 0) return ['I have no hair yet.', 'One star on GitHub', 'grows one hair.'];
+  if (stars > MOST_HAIRS) return [`${stars} stars.`, 'So much hair.', 'Thank you.'];
+  return [`${count(stars, 'star')}, ${count(stars, 'hair')}.`, 'Give me a star and', 'I grow one more.'];
 }

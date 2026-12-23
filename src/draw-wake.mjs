@@ -92,12 +92,12 @@ function drawFacts({ facts, device }) {
   ].join('')).join('\n');
 }
 
-export function drawWake({ year, owner, stars = [], shape = 'wide', still = false }) {
+export function drawWake({ year, owner, starCount = 0, shape = 'wide', still = false }) {
   const stage = STAGES[shape];
   const clock = clockOf(wakeFilm.seconds);
   const squares = squaresOf(year.days, stage);
   const flight = still ? { style: '', svg: '' } : drawFlight(squares, stage, clock);
-  const stories = storyLines({ owner, dayCount: year.days.length, greenDayCount: year.days.filter(({ count }) => count > 0).length, starCount: stars.length });
+  const stories = storyLines({ owner, dayCount: year.days.length, greenDayCount: year.days.filter(({ count }) => count > 0).length, starCount });
   const { middle, width, height, zoom } = stage;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img">
 <title>${year.total} contributions wake up, become a small creature, and look back at you</title>
@@ -110,7 +110,7 @@ ${GLOW}
 ${still ? '' : drawCard(year, stage)}
 <ellipse class="shadow" cx="${middle.x}" cy="${short(middle.y + 126 * zoom)}" rx="84" ry="8"/>
 ${flight.svg}
-<g class="living">${drawLiving(squares, stars)}</g>
+<g class="living">${drawLiving(squares, starCount)}</g>
 ${drawGreetings(stage)}
 ${drawFacts(stage)}
 ${still ? '' : stories.map((lines, i) => drawLines(`story${i}`, lines, stage.text, stage.story)).join('\n')}

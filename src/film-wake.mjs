@@ -65,11 +65,11 @@ export const wakeFilm = {
     ],
     // The body floats up and down. At 8.85 it jumps, because it sees you.
     float: [
-      [0, 0, 'hold'], [6.05, 0, 'soft'], [6.35, 6, 'soft'], [6.85, 1, 'wave'], [8.7, 2, 'in'], [8.85, 8, 'snap'], [9.1, -18, 'soft'], [9.55, 1, 'wave'],
+      [0, 0, 'hold'], [6.12, 0, 'soft'], [6.4, 6, 'soft'], [6.85, 1, 'wave'], [8.7, 2, 'in'], [8.85, 8, 'snap'], [9.1, -18, 'soft'], [9.55, 1, 'wave'],
       ...Array.from({ length: 14 }, (_, i) => [10.65 + i * 1.9, i % 2 ? 1 : -6, 'wave']), [37.05, 0, 'soft'], [37.95, 0, 'hold'],
     ],
     stretch: [
-      [0, 1, 'hold'], [6.05, 1, 'out'], [6.17, 0.92, 'snap'], [6.6, 1, 'hold'], [8.7, 1, 'in'], [8.85, 0.91, 'snap'], [9.03, 1.08, 'soft'], [9.35, 0.96, 'soft'], [9.65, 1, 'hold'],
+      [0, 1, 'hold'], [6.12, 1, 'out'], [6.24, 0.92, 'snap'], [6.6, 1, 'hold'], [8.7, 1, 'in'], [8.85, 0.91, 'snap'], [9.03, 1.08, 'soft'], [9.35, 0.96, 'soft'], [9.65, 1, 'hold'],
       [36.45, 1, 'soft'], [36.95, 1.05, 'soft'], [37.85, 0.95, 'hold'],
     ],
   },

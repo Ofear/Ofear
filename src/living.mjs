@@ -98,24 +98,21 @@ function drawHead(squares) {
 }
 
 function drawEye(squares, side) {
-  const own = squares.filter(({ place }) => place.side === side);
-  const lids = [...Map.groupBy(own.filter(({ place }) => place.part === 'eye'), ({ place }) => place.column)].sort(([a], [b]) => a - b)
+  const lids = [...Map.groupBy(squares.filter(({ place }) => place.side === side), ({ place }) => place.column)].sort(([a], [b]) => a - b)
     .map(([, list]) => `<g class="lid" style="--l:${short(list[0].place.lift, 3)}">${pathsByColor(list, ({ dx, dy, half }) => box(dx, dy, half, half))}</g>`);
-  const cheek = own.filter(({ place }) => place.part === 'cheek');
-  return `<g style="${turnedPatch(eyePatch(side))}"><ellipse class="lit" rx="60" ry="56" fill="url(#glow)"/><g class="look">${lids.join('')}</g>${pathsByColor(cheek, ({ dx, dy, half }) => box(dx, dy, half, half))}</g>`;
+  return `<g style="${turnedPatch(eyePatch(side))}"><ellipse class="lit" rx="60" ry="56" fill="url(#glow)"/><g class="look">${lids.join('')}</g></g>`;
 }
 
 const drawHand = (squares, side) => `<g class="${side === 1 ? 'right' : 'left'}-hand">${pathsByColor(squares.filter(({ place }) => place.side === side), ({ dx, dy, half }) => box(dx, dy, half, half))}</g>`;
 
-export function drawLiving(squares, people) {
-  const pick = (...parts) => squares.filter(({ place }) => parts.includes(place.part));
-  const face = pick('eye', 'cheek'), hand = pick('hand');
+export function drawLiving(squares, starCount) {
+  const pick = (part) => squares.filter(({ place }) => place.part === part);
   return `<g id="me" stroke-width="${CORNER}" stroke-linejoin="round">
-${drawHair(people, pick('head').map(({ place }) => place))}
+${drawHair(starCount, pick('head').map(({ place }) => place))}
 ${drawHead(pick('head'))}
 <path class="shine" style="${turnedPatch(patchOnHead(-19, -25, 1.02), 0.65)}" stroke="none" d="M-40 5Q-6-9 38-3Q-4-5-34 11Q-39 11-40 5z"/>
-${drawEye(face, -1)}
-${drawEye(face, 1)}
-${drawHand(hand, -1)}${drawHand(hand, 1)}
+${drawEye(pick('eye'), -1)}
+${drawEye(pick('eye'), 1)}
+${drawHand(pick('hand'), -1)}${drawHand(pick('hand'), 1)}
 </g>`;
 }

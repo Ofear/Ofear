@@ -1,0 +1,30 @@
+name: Check the senses
+
+# Opens the picture on real Windows, Mac and Linux computers and reads what it says.
+on:
+  push:
+    branches: [main]
+    paths: ['src/senses.mjs', 'src/draw-wake.mjs', 'assets/**', 'test/senses.browser.mjs', '.github/workflows/senses.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  senses:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: node test/senses.browser.mjs

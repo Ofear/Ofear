@@ -14,7 +14,7 @@ const LINES = [
   ['Do it again.'],
 ];
 
-export function drawTouch({ year, stars = [], shape = 'wide', still = false }) {
+export function drawTouch({ year, starCount = 0, shape = 'wide', still = false }) {
   const stage = TOUCH_STAGES[shape];
   const clock = clockOf(touchFilm.seconds);
   const { middle, width, height, zoom, text, story } = stage;
@@ -28,7 +28,7 @@ ${livingStyle(stage)}
 ${still ? holdPose(TOUCH_STILL) : `${moveByFilm(touchFilm, clock)}\n${TOUCH_WORDS.map((time, i) => clock.appear(`said${i}`, ...time)).join('\n')}`}]]></style>
 ${GLOW}
 <ellipse class="shadow" cx="${middle.x}" cy="${short(middle.y + 126 * zoom)}" rx="${short(84 * zoom)}" ry="${short(8 * zoom)}"/>
-${drawLiving(squaresOf(year.days, stage), stars)}
+${drawLiving(squaresOf(year.days, stage), starCount)}
 ${words}
 </svg>
 `;

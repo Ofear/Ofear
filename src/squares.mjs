@@ -5,17 +5,14 @@ import { homeOf } from './stage.mjs';
 // The same number for the same square every night. The picture changes only when the data changes.
 export const scatter = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
-// The front of the head is dark glass. The rest gets light from the top left.
-function headColor({ s, t }, index) {
-  const onGlass = Math.abs(s) ** 3 / 0.52 + Math.abs(t + 0.05) ** 3 / 0.2 < 1;
-  if (onGlass) return t < -0.28 ? 'glass2' : 'glass';
+// The front of the head is dark glass. Around it, a green day stays green and a quiet day gets light from the top left.
+function colorInBody(day, { part, s, t }, index) {
+  if (part !== 'head') return 'eye';
+  const isGlass = Math.abs(s) ** 3 / 0.52 + Math.abs(t + 0.05) ** 3 / 0.2 < 1;
+  if (isGlass) return t < -0.28 ? 'glass2' : 'glass';
+  if (day.level > 0) return `c${day.level}`;
   const shadow = 1.9 + s * 1.2 + t * 1.9 + (scatter(index + 77) - 0.5) * 0.9;
   return `k${Math.max(0, Math.min(4, Math.round(shadow)))}`;
-}
-
-function colorInBody(day, place, index) {
-  if (place.part !== 'head') return 'eye';
-  return day.level > 0 ? `c${day.level}` : headColor(place, index);
 }
 
 export function squaresOf(days, stage) {
