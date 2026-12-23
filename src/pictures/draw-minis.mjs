@@ -1,7 +1,7 @@
 // Five small pictures. The same creature shows one sense in each of them.
-import { COLOR_STYLE } from './colors.mjs';
-import { clockOf } from './clock.mjs';
-import { scatter } from './squares.mjs';
+import { COLOR_STYLE } from '../robot/colors.mjs';
+import { clockOf } from '../film/clock.mjs';
+import { scatter } from '../robot/squares.mjs';
 import { short } from './text.mjs';
 
 const STEP = 7, SIZE = 6;

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { COMPUTER, MOST_HAIRS_HERE, MOST_LETTERS, PHONE, drawLive } from '../src/draw-live.mjs';
-import { putLiveYomi } from '../src/readme.mjs';
-import { STAGES } from '../src/stage.mjs';
+import { COMPUTER, MOST_HAIRS_HERE, MOST_LETTERS, PHONE, drawLive } from '../src/pictures/draw-live.mjs';
+import { putLiveYomi } from '../src/github/readme.mjs';
+import { STAGES } from '../src/film/stage.mjs';
 import { LIVE_WORDS } from '../src/words.mjs';
 import { busyYear, days, quietYear, story, withYear } from './story.mjs';
 

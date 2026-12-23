@@ -1,7 +1,7 @@
 // The words next to the body: the greeting and the list of facts.
-import { wordsByLanguage, wordsByRule, wordsBySystem } from './senses.mjs';
+import { wordsByLanguage, wordsByRule, wordsBySystem } from '../senses.mjs';
 import { textTag } from './text.mjs';
-import { FACTS, FALLBACK_GREETING, GREETINGS, LANGUAGES, languageCodes, languageRules } from './words.mjs';
+import { FACTS, FALLBACK_GREETING, GREETINGS, LANGUAGES, languageCodes, languageRules } from '../words.mjs';
 
 // The browser shows only the first child of <switch> whose language the visitor reads.
 // The last child has no language rule, so it is for everybody else.

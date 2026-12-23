@@ -1,8 +1,8 @@
 // The flight: every square leaves the graph, turns around the body like a storm, and finds its place.
 // The 3D math of one square is here too, because a square must land exactly where the body will be.
-import { TILE, eyePatch, radians } from './body.mjs';
+import { TILE, eyePatch, radians } from '../robot/body.mjs';
 import { EYES_WAKE, FILM_SECONDS, LEAVE, POSE_AT_LANDING, POSE_AT_SLEEP, RETURN } from './film-wake.mjs';
-import { short } from './text.mjs';
+import { short } from '../pictures/text.mjs';
 
 const HALF = TILE / 2;
 const between = (from, to, share) => from + (to - from) * share;

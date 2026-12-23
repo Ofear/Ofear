@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { chromium, firefox, webkit } from 'playwright';
-import { drawLive } from '../src/draw-live.mjs';
-import { drawPlay } from '../src/draw-play.mjs';
-import { drawWake } from '../src/draw-wake.mjs';
-import { AWAKE, REST_AT, WORDS } from '../src/film-wake.mjs';
+import { drawLive } from '../src/pictures/draw-live.mjs';
+import { drawPlay } from '../src/pictures/draw-play.mjs';
+import { drawWake } from '../src/pictures/draw-wake.mjs';
+import { AWAKE, REST_AT, WORDS } from '../src/film/film-wake.mjs';
 import { FACTS, GOODBYE, LIVE_WORDS } from '../src/words.mjs';
 import { story } from './story.mjs';
 

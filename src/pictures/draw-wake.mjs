@@ -1,16 +1,16 @@
 // The main picture: the graph, the flying squares, the living body and the words.
-import { COLOR_STYLE, GLOW } from './colors.mjs';
-import { clockOf } from './clock.mjs';
+import { COLOR_STYLE, GLOW } from '../robot/colors.mjs';
+import { clockOf } from '../film/clock.mjs';
 import { drawFacts, drawGreetings } from './draw-words.mjs';
-import { AWAKE, EYES_WAKE, FILM_SECONDS, LEAVE, REST_AT, RETURN, STILL_POSE, WORDS, wakeFilm } from './film-wake.mjs';
-import { drawFlight } from './flight.mjs';
-import { hairStyle } from './hair.mjs';
-import { drawLiving, holdPose, livingStyle, moveByFilm } from './living.mjs';
-import { senseStyle } from './senses.mjs';
-import { squaresOf } from './squares.mjs';
-import { STAGES, homeOf } from './stage.mjs';
+import { AWAKE, EYES_WAKE, FILM_SECONDS, LEAVE, REST_AT, RETURN, STILL_POSE, WORDS, wakeFilm } from '../film/film-wake.mjs';
+import { drawFlight } from '../film/flight.mjs';
+import { hairStyle } from '../robot/hair.mjs';
+import { drawLiving, holdPose, livingStyle, moveByFilm } from '../robot/living.mjs';
+import { senseStyle } from '../senses.mjs';
+import { squaresOf } from '../robot/squares.mjs';
+import { STAGES, homeOf } from '../film/stage.mjs';
 import { drawLines, short } from './text.mjs';
-import { GOODBYE } from './words.mjs';
+import { GOODBYE } from '../words.mjs';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

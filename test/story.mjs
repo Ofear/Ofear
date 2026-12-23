@@ -1,6 +1,6 @@
 // The real year of the owner, saved on 23 December 2026, and two other years to test with.
 import { readFileSync } from 'node:fs';
-import { readAnswer } from '../src/year.mjs';
+import { readAnswer } from '../src/github/year.mjs';
 
 export const readJson = () => JSON.parse(readFileSync(new URL('./fixtures/year.json', import.meta.url)));
 export const story = { ...readAnswer(readJson()), starCount: 0 };

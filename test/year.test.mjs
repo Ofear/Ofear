@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { fetchYear, readAnswer } from '../src/year.mjs';
+import { fetchYear, readAnswer } from '../src/github/year.mjs';
 import { readJson } from './story.mjs';
 
 const realFetch = globalThis.fetch;

@@ -1,6 +1,6 @@
 // The live Yomi is a diagram, and the source of a diagram must stand inside the README. This puts it there.
 import { createHash } from 'node:crypto';
-import { MOST_HAIRS_HERE, drawLive } from './draw-live.mjs';
+import { MOST_HAIRS_HERE, drawLive } from '../pictures/draw-live.mjs';
 
 const OLD_YOMI = /<!-- Yomi of [\s\S]*?<!-- end of Yomi -->/;
 

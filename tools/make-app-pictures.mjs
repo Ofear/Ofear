@@ -3,14 +3,14 @@
 // Run: npm install --no-save playwright && npx playwright install chromium && node tools/make-app-pictures.mjs
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { COLOR_STYLE, GLOW } from '../src/colors.mjs';
-import { MINI_NAMES, drawMini } from '../src/draw-minis.mjs';
-import { STILL_POSE } from '../src/film-wake.mjs';
-import { drawLiving, holdPose, livingStyle } from '../src/living.mjs';
-import { squaresOf } from '../src/squares.mjs';
-import { STAGES } from '../src/stage.mjs';
-import { textTag } from '../src/text.mjs';
-import { readAnswer } from '../src/year.mjs';
+import { COLOR_STYLE, GLOW } from '../src/robot/colors.mjs';
+import { MINI_NAMES, drawMini } from '../src/pictures/draw-minis.mjs';
+import { STILL_POSE } from '../src/film/film-wake.mjs';
+import { drawLiving, holdPose, livingStyle } from '../src/robot/living.mjs';
+import { squaresOf } from '../src/robot/squares.mjs';
+import { STAGES } from '../src/film/stage.mjs';
+import { textTag } from '../src/pictures/text.mjs';
+import { readAnswer } from '../src/github/year.mjs';
 
 const { year } = readAnswer(JSON.parse(readFileSync(new URL('../test/fixtures/year.json', import.meta.url))), 'someone');
 const stage = { ...STAGES.phone, height: 440, middle: { x: 195, y: 154 } };

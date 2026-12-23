@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { drawWake } from '../src/draw-wake.mjs';
+import { drawWake } from '../src/pictures/draw-wake.mjs';
 import { checkPictures, drawAll } from '../src/wake.mjs';
-import { STAGES } from '../src/stage.mjs';
+import { STAGES } from '../src/film/stage.mjs';
 import { SHAPES, days, story, withYear } from './story.mjs';
 
 const pictures = drawAll(story);

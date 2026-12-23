@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildBody, pickEyeDays } from '../src/body.mjs';
-import { AWAKE, EYES_WAKE, FILM_SECONDS, LEAVE, POSE_AT_LANDING, POSE_AT_SLEEP, RETURN, WORDS, wakeFilm } from '../src/film-wake.mjs';
+import { buildBody, pickEyeDays } from '../src/robot/body.mjs';
+import { AWAKE, EYES_WAKE, FILM_SECONDS, LEAVE, POSE_AT_LANDING, POSE_AT_SLEEP, RETURN, WORDS, wakeFilm } from '../src/film/film-wake.mjs';
 import { busyYear, days, quietYear } from './story.mjs';
 
 test('every day becomes exactly one square, and no square is invented', () => {

@@ -1,6 +1,6 @@
 // One star on GitHub grows one hair. The colors come from the order of the stars, never from names.
 import { scatter } from './squares.mjs';
-import { short } from './text.mjs';
+import { short } from '../pictures/text.mjs';
 
 export const HAIR_COLORS = ['#e85aad', '#f85149', '#f0883e', '#e3b341', '#3fb950', '#2bb3c0', '#4493f8', '#7d8cff', '#ab7df8', '#ff6f91'];
 export const MOST_HAIRS = 300;

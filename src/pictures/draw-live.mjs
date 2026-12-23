@@ -1,14 +1,14 @@
 // The live Yomi: the same body inside a diagram. GitHub draws a "mermaid" diagram in the page itself, and a diagram can bring
 // its own CSS. CSS feels the mouse. So here the creature sleeps until the real mouse of the visitor wakes it up, and then its
 // head follows the mouse. There is still no JavaScript of ours.
-import { timesUntilRest } from './clock.mjs';
-import { SQUARE_COLORS, bodyColor } from './colors.mjs';
-import { HAIR_COLORS } from './hair.mjs';
-import { TURN_RULES, drawLiving, placeRule } from './living.mjs';
-import { squaresOf } from './squares.mjs';
-import { STAGES } from './stage.mjs';
+import { timesUntilRest } from '../film/clock.mjs';
+import { SQUARE_COLORS, bodyColor } from '../robot/colors.mjs';
+import { HAIR_COLORS } from '../robot/hair.mjs';
+import { TURN_RULES, drawLiving, placeRule } from '../robot/living.mjs';
+import { squaresOf } from '../robot/squares.mjs';
+import { STAGES } from '../film/stage.mjs';
 import { short } from './text.mjs';
-import { LIVE_WORDS } from './words.mjs';
+import { LIVE_WORDS } from '../words.mjs';
 
 export const MOST_LETTERS = 50_000; // GitHub does not draw a longer diagram.
 export const MOST_HAIRS_HERE = 100;

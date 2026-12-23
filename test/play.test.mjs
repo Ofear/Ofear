@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { drawPlay } from '../src/draw-play.mjs';
+import { drawPlay } from '../src/pictures/draw-play.mjs';
 import { story } from './story.mjs';
 
 const svg = drawPlay(story);

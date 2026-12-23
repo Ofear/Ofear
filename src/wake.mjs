@@ -2,12 +2,12 @@
 // Use: GITHUB_TOKEN=... node src/wake.mjs <user> <folder for the pictures> <README file>
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { MINI_NAMES, drawMini } from './draw-minis.mjs';
-import { drawPlay } from './draw-play.mjs';
-import { drawWake } from './draw-wake.mjs';
-import { putLiveYomi } from './readme.mjs';
-import { STAGES } from './stage.mjs';
-import { fetchYear } from './year.mjs';
+import { MINI_NAMES, drawMini } from './pictures/draw-minis.mjs';
+import { drawPlay } from './pictures/draw-play.mjs';
+import { drawWake } from './pictures/draw-wake.mjs';
+import { putLiveYomi } from './github/readme.mjs';
+import { STAGES } from './film/stage.mjs';
+import { fetchYear } from './github/year.mjs';
 
 // The name of each picture file, and its content. A broken picture stops the job, so the good old ones stay.
 export function drawAll(story) {

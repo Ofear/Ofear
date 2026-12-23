@@ -1,7 +1,7 @@
 // The living body. The browser of the visitor turns it with CSS sin() and cos(), so every move is smooth.
 import { EYE_TOP, eyePatch, patchOnHead } from './body.mjs';
 import { drawHair } from './hair.mjs';
-import { short } from './text.mjs';
+import { short } from '../pictures/text.mjs';
 
 const EASING = {
   hold: 'linear', soft: 'cubic-bezier(.45,0,.2,1)', snap: 'cubic-bezier(.3,1.5,.5,1)',

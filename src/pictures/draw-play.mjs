@@ -1,12 +1,12 @@
 // A big picture that opens in its own tab. The head follows the mouse, and it feels a press.
 // There is still no JavaScript: the picture is full of invisible fields, and CSS knows which field is under the mouse.
-import { COLOR_STYLE, GLOW } from './colors.mjs';
-import { clockOf, timesUntilRest } from './clock.mjs';
-import { drawLiving, livingStyle } from './living.mjs';
-import { squaresOf } from './squares.mjs';
-import { STAGES } from './stage.mjs';
+import { COLOR_STYLE, GLOW } from '../robot/colors.mjs';
+import { clockOf, timesUntilRest } from '../film/clock.mjs';
+import { drawLiving, livingStyle } from '../robot/living.mjs';
+import { squaresOf } from '../robot/squares.mjs';
+import { STAGES } from '../film/stage.mjs';
 import { drawLines, short } from './text.mjs';
-import { PLAY_WORDS } from './words.mjs';
+import { PLAY_WORDS } from '../words.mjs';
 
 const WIDTH = 660, HEIGHT = 700;
 const stage = { ...STAGES.wide, width: WIDTH, height: HEIGHT, middle: { x: WIDTH / 2, y: 320 }, zoom: 1.66 };

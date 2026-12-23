@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { drawPlay } from '../src/draw-play.mjs';
-import { drawWake } from '../src/draw-wake.mjs';
+import { drawPlay } from '../src/pictures/draw-play.mjs';
+import { drawWake } from '../src/pictures/draw-wake.mjs';
 import { wordsBySystem } from '../src/senses.mjs';
 import { FACTS, GOODBYE, GREETINGS, LANGUAGES, PLAY_WORDS, languageCodes } from '../src/words.mjs';
 import { SHAPES, story, withYear } from './story.mjs';
