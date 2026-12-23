@@ -1,12 +1,12 @@
-// Draws all pictures of the page from the real year of one GitHub user.
-// Use: GITHUB_TOKEN=... node src/wake.mjs <user> <folder>
-import { mkdir, writeFile } from 'node:fs/promises';
+// Draws everything on the page from the real year of one GitHub user.
+// Use: GITHUB_TOKEN=... node src/wake.mjs <user> <folder for the pictures> <README file>
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { MINI_NAMES, drawMini } from './draw-minis.mjs';
 import { drawPlay } from './draw-play.mjs';
-import { drawTouch } from './draw-touch.mjs';
 import { drawWake } from './draw-wake.mjs';
-import { STAGES, TOUCH_STAGES } from './stage.mjs';
+import { putLiveYomi } from './readme.mjs';
+import { STAGES } from './stage.mjs';
 import { fetchYear } from './year.mjs';
 
 // The name of each picture file, and its content.
@@ -14,19 +14,35 @@ export function drawAll(story) {
   const withStill = (name, draw) => [[`${name}.svg`, draw(false)], [`${name}-still.svg`, draw(true)]];
   return Object.fromEntries([
     ...Object.keys(STAGES).flatMap((shape) => withStill(shape, (still) => drawWake({ ...story, shape, still }))),
-    ...Object.keys(TOUCH_STAGES).flatMap((shape) => withStill(`touch-${shape}`, (still) => drawTouch({ ...story, shape, still }))),
     ['play.svg', drawPlay(story)],
     ...MINI_NAMES.flatMap((name) => withStill(name, (still) => drawMini(name, { still }))),
   ]);
 }
 
-async function main([login, folder]) {
-  if (!login || !folder || !process.env.GITHUB_TOKEN) throw new Error('Use: GITHUB_TOKEN=... node src/wake.mjs <user> <folder>');
+// The last look before new pictures replace the good old ones.
+export function checkPictures(pictures, days) {
+  if (days.length < 365) throw new Error(`A year has at least 365 days, but GitHub sent ${days.length}.`);
+  for (const [name, svg] of Object.entries(pictures)) {
+    if (/NaN|undefined|Infinity/.test(svg)) throw new Error(`${name} has a broken number.`);
+  }
+  for (const shape of Object.keys(STAGES)) {
+    const squares = pictures[`${shape}.svg`].split('<rect x="-5.5"').length - 1;
+    if (squares !== days.length) throw new Error(`${shape}.svg has ${squares} squares for ${days.length} days.`);
+  }
+}
+
+async function main([login, folder, readmeFile]) {
+  if (!login || !folder || !readmeFile || !process.env.GITHUB_TOKEN) {
+    throw new Error('Use: GITHUB_TOKEN=... node src/wake.mjs <user> <folder for the pictures> <README file>');
+  }
   const story = await fetchYear(login, process.env.GITHUB_TOKEN);
+  const pictures = drawAll(story);
+  checkPictures(pictures, story.year.days);
   await mkdir(folder, { recursive: true });
-  const pictures = Object.entries(drawAll(story));
-  await Promise.all(pictures.map(([name, svg]) => writeFile(join(folder, name), svg)));
-  console.log(`${pictures.length} pictures of ${login}: ${story.year.days.length} days, ${story.year.total} contributions, ${story.starCount} stars.`);
+  await Promise.all(Object.entries(pictures).map(([name, svg]) => writeFile(join(folder, name), svg)));
+  await writeFile(readmeFile, putLiveYomi(await readFile(readmeFile, 'utf8'), login, story));
+  const { year, starCount } = story;
+  console.log(`${Object.keys(pictures).length} pictures of ${login}: ${year.days.length} days, ${year.total} contributions, ${starCount} stars.`);
 }
 
 if (import.meta.main) await main(process.argv.slice(2));

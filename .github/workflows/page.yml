@@ -1,0 +1,25 @@
+name: Is the page still fine?
+
+# Once a week it opens the real page. If GitHub changed something and Yomi stopped looking, the owner gets an email from GitHub.
+on:
+  schedule:
+    - cron: '41 6 * * 1' # every Monday
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: node test/page.browser.mjs "$GITHUB_REPOSITORY_OWNER"

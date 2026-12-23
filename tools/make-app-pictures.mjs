@@ -6,7 +6,6 @@ import { chromium } from 'playwright';
 import { COLOR_STYLE, GLOW } from '../src/colors.mjs';
 import { MINI_NAMES, drawMini } from '../src/draw-minis.mjs';
 import { STILL_POSE } from '../src/film-wake.mjs';
-import { TOUCH_STILL } from '../src/film-touch.mjs';
 import { drawLiving, holdPose, livingStyle } from '../src/living.mjs';
 import { squaresOf } from '../src/squares.mjs';
 import { STAGES } from '../src/stage.mjs';
@@ -14,21 +13,23 @@ import { textTag } from '../src/text.mjs';
 import { readAnswer } from '../src/year.mjs';
 
 const { year } = readAnswer(JSON.parse(readFileSync(new URL('../test/fixtures/year.json', import.meta.url))), 'someone');
-const stage = { ...STAGES.phone, height: 440, middle: { x: 195, y: 160 } };
-const line = (y, size, words, name = '') => textTag(name, 195, y, { size, weight: size > 30 ? 700 : 500, more: 'text-anchor="middle"' }, words);
+const stage = { ...STAGES.phone, height: 440, middle: { x: 195, y: 154 } };
+const line = (y, size, weight, words, name = '') => textTag(name, 195, y, { size, weight, more: 'text-anchor="middle"' }, words);
 
-const card = (pose, words) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 440" width="390" height="440">
+const hello = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 440" width="390" height="440">
 <style><![CDATA[${COLOR_STYLE}
 ${livingStyle(stage)}
-${holdPose(pose)}]]></style>${GLOW}
+${holdPose(STILL_POSE)}]]></style>${GLOW}
 <rect width="390" height="440" rx="14" fill="#0d1117"/>
-<ellipse cx="195" cy="283" rx="84" ry="8" fill="#010409"/>
+<ellipse cx="195" cy="288" rx="89" ry="8" fill="#010409"/>
 ${drawLiving(squaresOf(year.days, stage), 0)}
-${words}</svg>`;
+${line(342, 40, 700, 'Hello.')}
+${line(374, 18, 500, 'This app shows me as a photo.', 'soft')}
+${line(398, 18, 500, 'Open this page in a browser:', 'soft')}
+${line(422, 18, 500, 'there I can see you.', 'green')}</svg>`;
 
 const pictures = {
-  hello: card(STILL_POSE, line(336, 40, 'Hello.') + line(372, 18, 'This app shows me as a photo.', 'soft') + line(398, 18, 'Open this page in a browser:', 'soft') + line(424, 18, 'there I can see you.', 'green')),
-  touch: card(TOUCH_STILL, line(350, 40, 'Hey!') + line(388, 18, 'I felt that.', 'soft')),
+  hello,
   ...Object.fromEntries(MINI_NAMES.map((name) => [`sense-${name}`, drawMini(name, { still: true })])),
 };
 

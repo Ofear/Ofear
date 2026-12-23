@@ -7,9 +7,14 @@ export function textTag(names, x, y, { size, weight = 400, more = '' }, words) {
   return `<text class="${names}" x="${x}" y="${y}" font-size="${size}" font-weight="${weight}"${more && ` ${more}`}>${words}</text>`;
 }
 
-// A few lines under each other that come and go together. Long names make the letters smaller, so the text always fits.
+// About how wide a line is, when the letters have size 1. Chinese, Japanese and Korean letters are square.
+function widthOf(line) {
+  return [...line].reduce((sum, letter) => sum + (/[\u1100-\uffdc]|\p{Emoji_Presentation}/u.test(letter) ? 1.05 : /[A-Z@]/.test(letter) ? 0.75 : 0.57), 0);
+}
+
+// A few lines under each other that come and go together. A long name makes the letters smaller, so the words always fit.
 export function drawLines(name, lines, { x, anchor, width }, { y, step, size }) {
-  const longest = Math.max(...lines.map((line) => line.length));
-  const fitting = Math.min(size, Math.floor(width / (longest * 0.57)));
-  return lines.map((line, row) => textTag(name, x, y + row * step, { size: fitting, weight: 600, more: `text-anchor="${anchor}"` }, escapeXml(line))).join('');
+  const fitting = Math.min(size, Math.floor(width / Math.max(...lines.map(widthOf))));
+  const look = { size: fitting, weight: 600, more: `text-anchor="${anchor}"` };
+  return lines.map((line, row) => textTag(name, x, y + row * step, look, escapeXml(line))).join('');
 }

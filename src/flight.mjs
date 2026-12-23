@@ -1,7 +1,7 @@
 // The flight: every square leaves the graph, turns around the body like a storm, and finds its place.
 // The 3D math of one square is here too, because a square must land exactly where the body will be.
 import { TILE, eyePatch, radians } from './body.mjs';
-import { EYES_WAKE, LEAVE, POSE_AT_LANDING, POSE_AT_SLEEP, RETURN, wakeFilm } from './film-wake.mjs';
+import { EYES_WAKE, FILM_SECONDS, LEAVE, POSE_AT_LANDING, POSE_AT_SLEEP, RETURN } from './film-wake.mjs';
 import { short } from './text.mjs';
 
 const HALF = TILE / 2;
@@ -88,7 +88,7 @@ function leaveKeys(square, stage) {
 // A real blink: it shuts fast and opens slower. Each pair is [seconds after the start, height].
 const BLINK = [[0, 1], [0.035, 0.85], [0.07, 0.55], [0.1, 0.1], [0.14, 0.08], [0.17, 0.2], [0.22, 0.75], [0.3, 1]];
 
-// The two eye squares have their own story: blink, look around, jump into the dark, wait, and close.
+// The two eye squares have their own story: blink, look around, jump into the dark, wait, rise to the face, and close.
 function eyeStoryKeys(square, stage) {
   const { firstBlink, bothBlink, lookAround, jump, wait, blinkInTheDark, close } = EYES_WAKE;
   const { x: homeX, y: homeY } = square.home;
@@ -96,35 +96,42 @@ function eyeStoryKeys(square, stage) {
   const box = (x, y, wide, tall = wide) => [x, y, wide, 0, 0, tall];
   const blinkAt = (second, x, y, size) => BLINK.map(([after, height]) => [second + after, box(x, y, size * (1.25 - 0.25 * height), size * height)]);
   const body = shapeInBody(square.place, POSE_AT_LANDING, stage);
-  const [darkX, darkY] = shapeInBody(square.place, { ...POSE_AT_LANDING, tip: 0 }, stage);
+  const [darkX, faceY] = shapeInBody(square.place, { ...POSE_AT_LANDING, tip: 0 }, stage);
+  const darkY = stage.eyesWaitAt;
   const flying = inSteps(8, (time) => {
     const share = jumpUp(time), size = between(half, big, time ** 2);
     return [jump + 0.14 + time * (wait - jump - 0.14), box(between(homeX, darkX, share), between(homeY, darkY, share) - Math.sin(time * Math.PI) * 26, size)];
   });
+  const rising = inSteps(6, (time) => [blinkInTheDark + 0.5 + time * 0.9, box(darkX, between(darkY, faceY, takeOff(time)), big)]);
   return [
     [0, box(homeX, homeY, half)],
     ...(square.wakesFirst ? blinkAt(firstBlink, homeX, homeY, half) : []),
     ...blinkAt(bothBlink, homeX, homeY, half),
-    [lookAround, box(homeX, homeY, half)], [lookAround + 0.09, box(homeX - 4, homeY, half, half * 0.9)], [lookAround + 0.33, box(homeX - 4, homeY, half)],
-    [lookAround + 0.44, box(homeX + 4, homeY, half, half * 0.9)], [lookAround + 0.68, box(homeX + 4, homeY, half)],
+    [lookAround, box(homeX, homeY, half)], [lookAround + 0.09, box(homeX - 4, homeY, half, half * 0.9)], [lookAround + 0.26, box(homeX - 4, homeY, half)],
+    [lookAround + 0.36, box(homeX + 4, homeY, half, half * 0.9)], [lookAround + 0.54, box(homeX + 4, homeY, half)],
     [jump, box(homeX, homeY, half)], [jump + 0.12, box(homeX, homeY + 2, half * 1.3, half * 0.6)],
     ...flying,
     [wait + 0.08, box(darkX, darkY, big * 1.16)], [wait + 0.18, box(darkX, darkY, big * 0.95)], [wait + 0.27, box(darkX, darkY, big)],
     ...blinkAt(blinkInTheDark, darkX, darkY, big),
-    [close, box(darkX, darkY, big)], [close + 0.18, [body[0], body[1], big * 1.3, 0, 0, big * 0.12]], [close + 0.6, body],
+    ...rising,
+    [close, box(darkX, faceY, big)], [close + 0.18, [body[0], body[1], big * 1.3, 0, 0, big * 0.12]], [close + 0.6, body],
   ];
 }
 
 // All moments of one square, from second 0 to the end of the film.
 function keysOfSquare(square, stage) {
   const leave = square.isEyeStart ? eyeStoryKeys(square, stage) : leaveKeys(square, stage);
-  return [...leave, ...goHomeKeys(square, stage), [wakeFilm.seconds, shapeInGraph(square, stage)]];
+  return [...leave, ...goHomeKeys(square, stage), [FILM_SECONDS, shapeInGraph(square, stage)]];
 }
 
 const matrixOf = ([x, y, ...halves]) => `matrix(${halves.map((value) => short(value / HALF, 2)).join(',')},${short(x)},${short(y)})`;
 
 export function drawFlight(squares, stage, { percent }) {
-  const rules = squares.map((square, i) => `@keyframes s${i}{${keysOfSquare(square, stage).map(([second, shape]) => `${percent(second)}{transform:${matrixOf(shape)}}`).join('')}}`);
-  const rects = squares.map(({ home, colorName }, i) => `<rect x="-5.5" y="-5.5" width="11" height="11" rx="1.8" transform="translate(${short(home.x)} ${short(home.y)})" style="animation-name:s${i},${colorName}"/>`);
+  const rules = squares.map((square, i) => {
+    const steps = keysOfSquare(square, stage).map(([second, shape]) => `${percent(second)}{transform:${matrixOf(shape)}}`);
+    return `@keyframes s${i}{${steps.join('')}}`;
+  });
+  const rects = squares.map(({ home, colorName }, i) => '<rect x="-5.5" y="-5.5" width="11" height="11" rx="1.8"'
+    + ` transform="translate(${short(home.x)} ${short(home.y)})" style="animation-name:s${i},${colorName}"/>`);
   return { style: rules.join('\n'), svg: `<g class="flying">${rects.join('\n')}</g>` };
 }

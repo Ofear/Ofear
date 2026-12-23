@@ -50,8 +50,12 @@ const inPairs = (cells, build) => cells.flatMap((cell) => [build(cell, -1), buil
 
 // A smile lifts the lower edge of the eye, and most of all in the middle.
 const smileLift = (dx) => 0.34 + 0.44 * (1 - (dx / EYE_HALF_WIDTH) ** 2);
-const eyePlaces = () => inPairs(cellsOf(EYE_ROWS), ({ column, dx, dy }, side) => ({ part: 'eye', side, half: EYE_HALF, column, dx: dx * EYE_STEP, dy: dy * EYE_STEP, lift: smileLift(dx * EYE_STEP) }));
-const handPlaces = () => inPairs(cellsOf(HAND_ROWS), ({ dx, dy }, side) => ({ part: 'hand', side, half: HAND_HALF, dx: dx * HAND_STEP * side, dy: dy * HAND_STEP }));
+const eyePlaces = () => inPairs(cellsOf(EYE_ROWS), ({ column, dx, dy }, side) => (
+  { part: 'eye', side, half: EYE_HALF, column, dx: dx * EYE_STEP, dy: dy * EYE_STEP, lift: smileLift(dx * EYE_STEP) }
+));
+const handPlaces = () => inPairs(cellsOf(HAND_ROWS), ({ dx, dy }, side) => (
+  { part: 'hand', side, half: HAND_HALF, dx: dx * HAND_STEP * side, dy: dy * HAND_STEP }
+));
 
 // The best straight line through points [x, y].
 function fitLine(points) {
@@ -63,7 +67,7 @@ function fitLine(points) {
 
 // The head is made of columns, and every column of up to five flat plates. Only plates move, so the browser has little work.
 // "out" is how far the plate is from the middle line of the head: out = start + slope * y + bend * x.
-function buildPlate(column, angle, cells) {
+function buildPlate({ column, band }, angle, cells) {
   const tiles = cells.map((cell) => {
     const { point: [x, y, z], down } = patchOnHead(angle, cell.t * GRID.topAngle, 1);
     const downOut = down[0] * Math.sin(radians(angle)) + down[2] * Math.cos(radians(angle));
@@ -77,7 +81,7 @@ function buildPlate(column, angle, cells) {
   const step = (2 * GRID.sideAngle) / (GRID.columns - 1), rowStep = (2 * GRID.topAngle) / (GRID.rows - 1);
   const gapRight = Math.hypot(...minus(pointOnHead(angle + step, middleRow), pointOnHead(angle, middleRow))) - TILE;
   const gapDown = Math.hypot(...minus(pointOnHead(angle, middleRow + rowStep), pointOnHead(angle, middleRow))) - TILE;
-  const plate = { column, angle, slope, start, bend, gapRight, gapDown };
+  const plate = { column, band, angle, slope, start, bend, gapRight, gapDown };
   return tiles.map(({ cell, y, halfHeight }) => ({ part: 'head', plate, s: cell.s, t: cell.t, distance: cell.distance, y, halfWidth, halfHeight }));
 }
 
@@ -90,8 +94,11 @@ function headPlaces(count) {
     }
   }
   const nearest = cells.sort((a, b) => a.distance - b.distance || Math.abs(a.s) - Math.abs(b.s) || a.s - b.s).slice(0, count);
-  const plates = Map.groupBy(nearest, ({ column, t }) => `${column}:${BANDS.filter((edge) => t > edge).length}`);
-  return [...plates.values()].flatMap((list) => buildPlate(list[0].column, list[0].s * GRID.sideAngle, list)).sort((a, b) => a.distance - b.distance);
+  const bandOf = (t) => BANDS.filter((edge) => t > edge).length;
+  const plates = Map.groupBy(nearest, ({ column, t }) => `${column}:${bandOf(t)}`);
+  return [...plates.values()]
+    .flatMap((list) => buildPlate({ column: list[0].column, band: bandOf(list[0].t) }, list[0].s * GRID.sideAngle, list))
+    .sort((a, b) => a.distance - b.distance);
 }
 
 // The two eyes start from two bright days that are far from each other in the graph.

@@ -4,16 +4,29 @@ export function clockOf(seconds) {
   const percent = (second) => `${Number(((100 * second) / seconds).toFixed(3))}%`;
   const play = (name) => `animation:${name} ${seconds}s linear infinite`;
 
+  // How clear a thing is over time: 0 is not visible, 1 is fully visible. Each key is [second, opacity].
+  const opacity = (name, keys) => {
+    const steps = keys.map(([second, value]) => `${percent(second)}{opacity:${value}}`);
+    return `@keyframes ${name}{${steps.join('')}100%{opacity:${keys.at(-1)[1]}}}`;
+  };
+
   // Words that come up softly and go away.
-  const appear = (name, from, to) => `@keyframes ${name}{0%,${percent(from)}{opacity:0;transform:translateY(7px)}${percent(from + 0.35)},${percent(to)}{opacity:1;transform:none}${percent(to + 0.3)},100%{opacity:0;transform:none}}
-.${name}{opacity:0;${play(name)}}`;
+  const appear = (name, from, to) => {
+    const before = `0%,${percent(from)}{opacity:0;transform:translateY(7px)}`;
+    const during = `${percent(from + 0.35)},${percent(to)}{opacity:1;transform:none}`;
+    const after = `${percent(to + 0.3)},100%{opacity:0;transform:none}`;
+    return `@keyframes ${name}{${before}${during}${after}}\n.${name}{opacity:0;${play(name)}}`;
+  };
 
   // Things that go in and out with no in-between.
-  const change = (name, from, to, before, during) => `@keyframes ${name}{0%{visibility:${before};animation-timing-function:step-end}${percent(from)}{visibility:${during};animation-timing-function:step-end}${percent(to)},100%{visibility:${before}}}
-.${name}{${play(name)}}`;
+  const change = (name, from, to, before, during) => {
+    const start = `0%{visibility:${before};animation-timing-function:step-end}`;
+    const middle = `${percent(from)}{visibility:${during};animation-timing-function:step-end}`;
+    return `@keyframes ${name}{${start}${middle}${percent(to)},100%{visibility:${before}}}\n.${name}{${play(name)}}`;
+  };
 
   return {
-    seconds, percent, play, appear,
+    seconds, percent, play, opacity, appear,
     showOnly: (name, { from, to }) => change(name, from, to, 'hidden', 'visible'),
     hideOnly: (name, { from, to }) => change(name, from, to, 'visible', 'hidden'),
   };

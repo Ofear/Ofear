@@ -2,7 +2,7 @@
 
 assets/wide-space.woff2: the space is extremely wide.
 assets/no-space.woff2: the space has no width at all.
-The picture uses them as gates before a word: see senseComputer() in src/look.mjs.
+The picture uses them as gates before a word: see systemStyle() in src/senses.mjs.
 Run: pip install fonttools brotli && python3 tools/make-gate-fonts.py
 """
 from fontTools.fontBuilder import FontBuilder

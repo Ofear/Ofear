@@ -7,7 +7,7 @@ on:
     types: [started] # somebody gave a star: grow one hair
   push:
     branches: [main]
-    paths: ['src/**', 'assets/*.woff2', 'test/**', '.github/workflows/wake.yml']
+    paths: ['src/**', 'assets/*.woff2', '.github/workflows/wake.yml']
   workflow_dispatch:
 
 permissions:
@@ -27,24 +27,29 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npm test
-      - run: node src/wake.mjs "$GITHUB_REPOSITORY_OWNER" pictures
+      # This stops if GitHub sends a bad answer or a picture is broken. Then the old pictures stay.
+      - run: node src/wake.mjs "$GITHUB_REPOSITORY_OWNER" pictures README.md
+
+      # Only for people who copied this project: the README must show their pictures, and their stars must grow their hair.
+      - name: Use my own pictures and my own stars in the README
+        if: github.repository != 'Ofear/Ofear'
+        run: |
+          sed --in-place \
+            -e "s#githubusercontent.com/Ofear/Ofear/#githubusercontent.com/$GITHUB_REPOSITORY/#g" \
+            -e "/Give it a hair/s#github.com/Ofear/Ofear#github.com/$GITHUB_REPOSITORY#" README.md
+
+      # The live Yomi stands inside the README. It changes only when the number of stars changes.
+      - name: Save the README if it changed
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --quiet || (git commit --quiet --all --message='Yomi has new hair' && git push --quiet)
 
       # The pictures live on their own branch with one commit, so the project stays small.
       - name: Save the pictures
         run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch --quiet --orphan pictures
           mv pictures/*.svg .
           git add ./*.svg
           git commit --quiet --message="Yomi on $(date --utc +%F)"
           git push --quiet --force origin pictures
-
-      # Only for people who copied this project: the README must show their pictures and not mine.
-      - name: Use my own pictures in the README
-        if: github.repository != 'Ofear/Ofear'
-        run: |
-          git switch --quiet "$GITHUB_REF_NAME"
-          sed --in-place "s#githubusercontent.com/Ofear/Ofear/#githubusercontent.com/$GITHUB_REPOSITORY/#g" README.md
-          git diff --quiet || (git commit --quiet --all --message='Use my own pictures' && git push --quiet)

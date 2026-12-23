@@ -16,18 +16,27 @@ const BROWSER_STYLE = `.dark,.firefox,.safari,.apple-touch{display:none}
 const SYSTEM_FONTS = {
   windows: ['Segoe UI', 'Segoe UI Semibold', 'Segoe UI Bold'],
   mac: ['Helvetica Neue', 'HelveticaNeue', 'HelveticaNeue-Bold', 'Geneva'],
-  linux: ['Noto Sans', 'NotoSans-Regular', 'Ubuntu', 'Ubuntu Sans', 'Cantarell', 'Cantarell Regular', 'Adwaita Sans', 'DejaVu Sans', 'DejaVuSans', 'Liberation Sans', 'LiberationSans', 'FreeSans', 'Droid Sans'],
+  linux: [
+    'Noto Sans', 'NotoSans-Regular', 'Ubuntu', 'Ubuntu Sans', 'Cantarell', 'Cantarell Regular', 'Adwaita Sans',
+    'DejaVu Sans', 'DejaVuSans', 'Liberation Sans', 'LiberationSans', 'FreeSans', 'Droid Sans',
+  ],
 };
 
 function systemStyle() {
-  const computerFont = (name, fonts, size) => `@font-face{font-family:${name};src:${fonts.map((font) => `local("${font}")`).join(',')};size-adjust:${size}}`;
   const ownFont = (name) => `@font-face{font-family:${name};src:url(data:font/woff2;base64,${readFont(name)})}`;
-  const systems = Object.entries(SYSTEM_FONTS);
-  return `${systems.map(([system, fonts]) => computerFont(`open-${system}`, fonts, '0%') + computerFont(`shut-${system}`, fonts, '40000%')).join('\n')}
+  const computerFonts = Object.entries(SYSTEM_FONTS).map(([system, fonts]) => {
+    const places = fonts.map((font) => `local("${font}")`).join(',');
+    const face = (name, size) => `@font-face{font-family:${name}-${system};src:${places};size-adjust:${size}}`;
+    return face('open', '0%') + face('shut', '40000%');
+  });
+  const gates = Object.keys(SYSTEM_FONTS).map((system) => (
+    `.if-${system}{font-family:open-${system},wide-space}.not-${system}{font-family:shut-${system},no-space}`
+  ));
+  return `${computerFonts.join('\n')}
 ${ownFont('wide-space')}
 ${ownFont('no-space')}
 .gated{white-space:pre}
-${systems.map(([system]) => `.if-${system}{font-family:open-${system},wide-space}.not-${system}{font-family:shut-${system},no-space}`).join('')}`;
+${gates.join('')}`;
 }
 
 export const senseStyle = () => `${BROWSER_STYLE}\n${systemStyle()}`;

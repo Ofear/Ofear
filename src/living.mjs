@@ -11,7 +11,7 @@ const CORNER = 3;
 
 // The numbers that move the body, with their CSS names. "deg" marks the angles.
 const UNITS = {
-  yaw: 'deg', tip: 'deg', 'look-x': '', 'look-y': '', open: '', blink: '', smile: '', float: '', stretch: '', near: '',
+  yaw: 'deg', tip: 'deg', 'look-x': '', 'look-y': '', open: '', blink: '', smile: '', float: '', stretch: '',
   'left-x': '', 'left-y': '', 'left-turn': 'deg', 'right-x': '', 'right-y': '', 'right-turn': 'deg',
 };
 
@@ -21,7 +21,7 @@ const handKeys = (keys, column) => keys.map((key) => [key[0], key[column], 'soft
 function keysOfFilm({ tracks, hands, blinkSeconds }) {
   return {
     yaw: tracks.yaw, tip: tracks.tip, 'look-x': tracks.lookX, 'look-y': tracks.lookY, open: tracks.open, blink: blinkKeys(blinkSeconds),
-    smile: tracks.smile, float: tracks.float, stretch: tracks.stretch, near: tracks.near ?? [[0, 1, 'hold']],
+    smile: tracks.smile, float: tracks.float, stretch: tracks.stretch,
     'left-x': handKeys(hands.left, 1), 'left-y': handKeys(hands.left, 2), 'left-turn': handKeys(hands.left, 3),
     'right-x': handKeys(hands.right, 1), 'right-y': handKeys(hands.right, 2), 'right-turn': handKeys(hands.right, 3),
   };
@@ -32,7 +32,8 @@ export function moveByFilm(film, clock) {
     const steps = keys.map(([second, value, move]) => `${clock.percent(second)}{--${name}:${short(value, 3)}${UNITS[name]};animation-timing-function:${EASING[move]}}`);
     return `@keyframes ${name}{${steps.join('')}100%{--${name}:${short(keys.at(-1)[1], 3)}${UNITS[name]}}}`;
   });
-  return `${keyframes.join('\n')}\n#me{animation:${Object.keys(UNITS).map((name) => `${name} ${clock.seconds}s linear infinite`).join(',')}}`;
+  const animations = Object.keys(UNITS).map((name) => `${name} ${clock.seconds}s linear infinite`);
+  return `${keyframes.join('\n')}\n#me{animation:${animations.join(',')}}`;
 }
 
 export function holdPose({ lookX, lookY, left, right, ...pose }) {
@@ -43,21 +44,30 @@ export function holdPose({ lookX, lookY, left, right, ...pose }) {
   return `#me{${Object.entries(values).map(([name, value]) => `--${name}:${value}${UNITS[name]}`).join(';')}}`;
 }
 
-export function livingStyle({ middle, zoom }) {
+// The rules that turn all parts of the body. They read the numbers above, for example --yaw and --tip.
+export function bodyRules({ middle, zoom }) {
+  return `#me{--cy:cos(var(--yaw));--sy:sin(var(--yaw));--cp:cos(var(--tip));--sp:sin(-1*var(--tip));
+transform:translate(${middle.x}px,calc(1px*(${middle.y} + ${zoom}*var(--float)))) scale(calc(${zoom}*(2 - var(--stretch))),calc(${zoom}*var(--stretch)))}
+.column{--C:cos(var(--f) + var(--yaw));--S:sin(var(--f) + var(--yaw))}
+.plate{transform:matrix(\
+calc(var(--C) + var(--g)*var(--S)),calc((var(--S) - var(--g)*var(--C))*var(--sp)),\
+calc(var(--i)*var(--S)),calc(var(--cp) - var(--i)*var(--C)*var(--sp)),\
+calc(var(--j)*var(--S)),calc(-1*var(--j)*var(--C)*var(--sp)))}
+.look{transform:translate(calc(1px*var(--look-x)),calc(1px*var(--look-y))) scale(calc(1.14 - .14*var(--blink)),1)}
+.lid{transform:matrix(1,0,0,calc(var(--open)*var(--blink)*(1 - var(--smile)*var(--l))),\
+0,calc(-1*var(--open)*var(--blink)*var(--smile)*(${EYE_TOP}*var(--l) + 5)))}
+.left-hand{transform:translate(calc(1px*var(--left-x)*(.55 + .45*var(--cy))),calc(1px*var(--left-y))) rotate(var(--left-turn))}
+.right-hand{transform:translate(calc(1px*var(--right-x)*(.55 + .45*var(--cy))),calc(1px*var(--right-y))) rotate(var(--right-turn))}`;
+}
+
+// The browser can move a number smoothly only if it knows what kind of number it is.
+export function livingStyle(stage) {
   const property = (name, kind, start) => `@property --${name}{syntax:"<${kind}>";inherits:true;initial-value:${start}}`;
   const properties = [
     ...Object.entries(UNITS).map(([name, unit]) => (unit === 'deg' ? property(name, 'angle', '0deg') : property(name, 'number', '0'))),
     ...['cy', 'sy', 'cp', 'sp', 'C', 'S'].map((name) => property(name, 'number', '0')),
   ];
-  return `${properties.join('\n')}
-#me{--cy:cos(var(--yaw));--sy:sin(var(--yaw));--cp:cos(var(--tip));--sp:sin(-1*var(--tip));
-transform:translate(${middle.x}px,calc(1px*(${middle.y} + ${zoom}*var(--float)))) scale(calc(${zoom}*var(--near)*(2 - var(--stretch))),calc(${zoom}*var(--near)*var(--stretch)))}
-.column{--C:cos(var(--f) + var(--yaw));--S:sin(var(--f) + var(--yaw))}
-.plate{transform:matrix(calc(var(--C) + var(--g)*var(--S)),calc((var(--S) - var(--g)*var(--C))*var(--sp)),calc(var(--i)*var(--S)),calc(var(--cp) - var(--i)*var(--C)*var(--sp)),calc(var(--j)*var(--S)),calc(-1*var(--j)*var(--C)*var(--sp)))}
-.look{transform:translate(calc(1px*var(--look-x)),calc(1px*var(--look-y))) scale(calc(1.14 - .14*var(--blink)),1)}
-.lid{transform:matrix(1,0,0,calc(var(--open)*var(--blink)*(1 - var(--smile)*var(--l))),0,calc(-1*var(--open)*var(--blink)*var(--smile)*(${EYE_TOP}*var(--l) + 5)))}
-.left-hand{transform:translate(calc(1px*var(--left-x)*(.55 + .45*var(--cy))),calc(1px*var(--left-y))) rotate(var(--left-turn))}
-.right-hand{transform:translate(calc(1px*var(--right-x)*(.55 + .45*var(--cy))),calc(1px*var(--right-y))) rotate(var(--right-turn))}`;
+  return `${properties.join('\n')}\n${bodyRules(stage)}`;
 }
 
 // A flat patch on the head, turned together with the head. "share" below 1 makes a reflection that moves less.
@@ -79,22 +89,30 @@ const box = (x, y, halfWidth, halfHeight) => {
 const pathsByColor = (squares, boxOf) => [...Map.groupBy(squares, ({ colors }) => colors[1])]
   .map(([color, list]) => `<path class="${color}" d="${list.map(({ place }) => boxOf(place)).join('')}"/>`).join('');
 
-// A dark plate behind the glass squares. It also closes the gap to the next plate.
-function drawGlassBack(inPlate) {
-  const glass = inPlate.filter(({ colors }) => colors[1].startsWith('glass')).map(({ place }) => place);
+const isGlass = ({ colors }) => colors[1].startsWith('glass');
+const plateName = (column, band) => `${column}:${band}`;
+
+// A dark plate behind the glass squares, so the lines between them are dark. It also closes the gap to the next plate of glass.
+function drawGlassBack(inPlate, platesWithGlass) {
+  const glass = inPlate.filter(isGlass).map(({ place }) => place);
   if (glass.length === 0) return '';
-  const top = Math.min(...glass.map(({ y, halfHeight }) => y - halfHeight)), bottom = Math.max(...glass.map(({ y, halfHeight }) => y + halfHeight));
   const { halfWidth, plate } = glass[0];
-  const width = 2 * halfWidth + plate.gapRight + 0.4, height = bottom - top + plate.gapDown + 0.4;
-  return `<path class="back" stroke="none" d="M${short(-halfWidth)} ${short(top)}h${short(width)}v${short(height)}h${short(-width)}z"/>`;
+  const hasGlassNext = platesWithGlass.has(plateName(plate.column + 1, plate.band));
+  const left = -halfWidth - 0.4, right = halfWidth + (hasGlassNext ? plate.gapRight + 1.2 : 0);
+  const top = Math.min(...glass.map(({ y, halfHeight }) => y - halfHeight));
+  const bottom = Math.max(...glass.map(({ y, halfHeight }) => y + halfHeight)) + plate.gapDown + 0.6;
+  return `<path class="back" stroke="none" d="M${short(left)} ${short(top)}h${short(right - left)}v${short(bottom - top)}h${short(left - right)}z"/>`;
 }
 
 function drawHead(squares) {
+  const platesWithGlass = new Set(squares.filter(isGlass).map(({ place: { plate } }) => plateName(plate.column, plate.band)));
+  const drawPlate = ([{ slope, start, bend }, inPlate]) => `<g class="plate" style="--i:${short(slope, 3)};--j:${short(start, 1)};--g:${short(bend, 3)}">`
+    + drawGlassBack(inPlate, platesWithGlass)
+    + pathsByColor(inPlate, ({ y, halfWidth, halfHeight }) => box(0, y, halfWidth, halfHeight)) + '</g>';
+  const drawColumn = ([angle, inColumn]) => `<g class="column" style="--f:${short(angle, 2)}deg">`
+    + [...Map.groupBy(inColumn, ({ place }) => place.plate)].map(drawPlate).join('') + '</g>';
   const columns = Map.groupBy(squares, ({ place }) => place.plate.angle);
-  return [...columns].sort(([a], [b]) => a - b).map(([angle, inColumn]) => {
-    const plates = [...Map.groupBy(inColumn, ({ place }) => place.plate)].map(([{ slope, start, bend }, inPlate]) => `<g class="plate" style="--i:${short(slope, 3)};--j:${short(start, 1)};--g:${short(bend, 3)}">${drawGlassBack(inPlate)}${pathsByColor(inPlate, ({ y, halfWidth, halfHeight }) => box(0, y, halfWidth, halfHeight))}</g>`);
-    return `<g class="column" style="--f:${short(angle, 2)}deg">${plates.join('')}</g>`;
-  }).join('\n');
+  return [...columns].sort(([a], [b]) => a - b).map(drawColumn).join('\n');
 }
 
 function drawEye(squares, side) {
@@ -103,7 +121,10 @@ function drawEye(squares, side) {
   return `<g style="${turnedPatch(eyePatch(side))}"><ellipse class="lit" rx="60" ry="56" fill="url(#glow)"/><g class="look">${lids.join('')}</g></g>`;
 }
 
-const drawHand = (squares, side) => `<g class="${side === 1 ? 'right' : 'left'}-hand">${pathsByColor(squares.filter(({ place }) => place.side === side), ({ dx, dy, half }) => box(dx, dy, half, half))}</g>`;
+function drawHand(squares, side) {
+  const inHand = squares.filter(({ place }) => place.side === side);
+  return `<g class="${side === 1 ? 'right' : 'left'}-hand">${pathsByColor(inHand, ({ dx, dy, half }) => box(dx, dy, half, half))}</g>`;
+}
 
 export function drawLiving(squares, starCount) {
   const pick = (part) => squares.filter(({ place }) => place.part === part);

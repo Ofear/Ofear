@@ -1,17 +1,19 @@
-name: Check the senses
+name: Tests
 
-# Opens the picture on real Windows, Mac and Linux computers and reads what it says.
+# Checks the code. Then it opens the pictures on real Windows, Mac and Linux computers and reads what they say.
+# It does not run in a copy of this project, because there you can change every word.
 on:
   push:
     branches: [main]
-    paths: ['src/senses.mjs', 'src/draw-wake.mjs', 'assets/**', 'test/senses.browser.mjs', '.github/workflows/senses.yml']
+    paths: ['src/**', 'test/**', 'assets/**', 'README.md', 'package.json', '.github/workflows/tests.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  senses:
+  tests:
+    if: github.repository == 'Ofear/Ofear'
     strategy:
       fail-fast: false
       matrix:
@@ -25,6 +27,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - run: npm test
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: node test/senses.browser.mjs
+      - run: npm run test:browsers
