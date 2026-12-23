@@ -68,7 +68,7 @@ function drawCard(year, stage) {
 <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="6" fill="none" stroke="var(--line)"/>${stage.hasLabels ? drawLabels(year, stage) : ''}</g>`;
 }
 
-// Safari does not tell a picture if the page is dark. Dark words on a dark page are not visible. So there the film has its own dark screen.
+// Safari does not always tell a picture that the page is dark. Dark words on a dark page are not visible. So there the film has its own dark screen.
 function drawSafariScreen({ width, height }) {
   const size = 0.96, edge = (length) => short((length * (1 - size)) / 2);
   return {

@@ -105,11 +105,11 @@ async function movesToEnd(page) {
 }
 
 // Runs in the browser. It starts to count when the mouse leaves. A slow computer cannot change the result.
-function countUntilTheHeadIsGone() {
-  const column = document.querySelector('.column');
+function countUntilTheHeadIsDark() {
+  const head = document.querySelector('.head');
   window.secondsAwake = new Promise((done) => {
     document.querySelector('.st').addEventListener('mouseleave', ({ timeStamp }) => {
-      const look = (now) => (Number(getComputedStyle(column).opacity) < 0.9 ? done((now - timeStamp) / 1000) : requestAnimationFrame(look));
+      const look = (now) => (Number(getComputedStyle(head).opacity) < 0.9 ? done((now - timeStamp) / 1000) : requestAnimationFrame(look));
       requestAnimationFrame(look);
     }, { once: true });
   });
@@ -126,7 +126,7 @@ function liveState() {
   const { m41: lookX, m42: lookY } = new DOMMatrix(styleOf(document.querySelector('.look')).transform); // the eyes move inside the head too
   return {
     mood: {
-      says: says.map((text) => [...text.classList].at(-1)).join(), headIsVisible: isVisible('.column'), hairIsVisible: isVisible('.hair'),
+      says: says.map((text) => [...text.classList].at(-1)).join(), headIsVisible: Number(styleOf(document.querySelector('.head')).opacity) > 0.2, headIsBright: isVisible('.head'), hairIsVisible: isVisible('.hair'),
       snores: isVisible('.snore'), eyesAreOpen: Math.max(...eyes.map(({ height }) => height)) > 25,
       smiles: styleOf(document.querySelector('.me')).getPropertyValue('--smile').trim() === '1',
     },
@@ -201,8 +201,8 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, sc
   test(`${name}: the live Yomi sleeps, wakes up when the mouse comes, laughs on its face, feels a press, and sleeps again`, async () => {
     const page = await open(liveAddress(), { viewport: { width: 1000, height: 500 } });
     const look = async (x, y) => { if (x !== undefined) await page.mouse.move(x, y); await movesToEnd(page); return page.evaluate(liveState); };
-    const asleep = { says: 'sleep', headIsVisible: false, hairIsVisible: false, snores: true, eyesAreOpen: false, smiles: false };
-    const awake = { says: 'awake', headIsVisible: true, hairIsVisible: true, snores: false, eyesAreOpen: true, smiles: false };
+    const asleep = { says: 'sleep', headIsVisible: true, headIsBright: false, hairIsVisible: false, snores: true, eyesAreOpen: false, smiles: false };
+    const awake = { says: 'awake', headIsVisible: true, headIsBright: true, hairIsVisible: true, snores: false, eyesAreOpen: true, smiles: false };
     assert.deepEqual((await look()).mood, asleep);
     await page.waitForFunction(() => [...document.querySelectorAll('.z')].some((z) => Number(getComputedStyle(z).opacity) > 0.5), null, { timeout: 20_000 });
     assert.deepEqual((await page.evaluate(visibleWords)).filter((word) => word !== 'z').toSorted(), LIVE_WORDS.sleep.toSorted());
@@ -215,7 +215,7 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, sc
     assert.ok((await look()).headHeight < face.headHeight * 0.92, 'a press makes the head flat');
     await page.mouse.up();
     await look(800, 160);
-    await page.evaluate(countUntilTheHeadIsGone);
+    await page.evaluate(countUntilTheHeadIsDark);
     await page.mouse.move(980, 480);
     assert.ok(await page.evaluate(() => window.secondsAwake) > 2, 'it waits a moment before it falls asleep');
     assert.deepEqual((await look()).mood, asleep);
@@ -270,8 +270,8 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, sc
   });
 }
 
-// In Chrome on Windows many pages at once wait for each other when they look for fonts. So there the tests of a browser go one by one.
-const atTheSameTime = process.platform !== 'win32';
-describe(`browsers on ${process.platform}`, { concurrency: true, timeout: 300_000 }, () => {
+// Many pages at once hang on Windows (they all wait for the fonts) and on a Mac. So there one test goes after the other.
+const atTheSameTime = process.platform === 'linux';
+describe(`browsers on ${process.platform}`, { concurrency: atTheSameTime, timeout: 600_000 }, () => {
   for (const visitor of browsers) describe(visitor.name, { concurrency: atTheSameTime }, () => testBrowser(visitor));
 });

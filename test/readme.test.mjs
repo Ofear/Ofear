@@ -64,7 +64,7 @@ test('the jobs save their work, and they do not disturb other people', () => {
   const job = (name) => readFileSync(new URL(`../.github/workflows/${name}.yml`, import.meta.url), 'utf8');
   assert.match(job('wake'), /continue-on-error: \$\{\{ github\.event_name == 'watch' \}\}/);
   assert.match(job('wake'), /ref: \$\{\{ github\.ref_name \}\}/, 'two stars at the same time: the second job needs the newest commit');
-  assert.match(job('wake'), /git commit [^\n]*&& git push --quiet\)/);
+  assert.match(job('wake'), /git commit [^\n]*\n +git push --quiet \|\| echo/, 'a change of somebody else in the same minute does not stop the pictures');
   assert.match(job('wake'), /git push --quiet --force origin pictures/);
   assert.match(job('page'), /if: github\.repository == 'Ofear\/Ofear'/);
 });

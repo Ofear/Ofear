@@ -49,6 +49,10 @@ export const placeRule = ({ middle, zoom }) => `#me{transform:translate(${middle
 scale(calc(${zoom}*(2 - var(--stretch))),calc(${zoom}*var(--stretch)))}`;
 
 // How each part of the body turns. The rules read the numbers above, for example --yaw and --tip.
+// The other names are short, because a diagram has a limit of letters:
+//   --cy --sy --cp --sp   the cos and sin of --yaw (left and right) and of --tip (up and down)
+//   --f                   the angle of one column of the head, and --C --S are its cos and sin after the turn
+//   --i --j --g           the slope, the start and the bend of one plate (see buildPlate in body.mjs)
 // A plate of the head is flat. "matrix" moves its corners to the place where they are after the turn.
 export const PLATE_RULE = `.plate{transform:matrix(\
 calc(var(--C) + var(--g)*var(--S)),calc((var(--S) - var(--g)*var(--C))*var(--sp)),\
@@ -114,7 +118,7 @@ function drawHead(squares) {
   const drawColumn = ([angle, inColumn]) => `<g class="column" style="--f:${short(angle, 2)}deg">`
     + [...Map.groupBy(inColumn, ({ place }) => place.plate)].map(drawPlate).join('') + '</g>';
   const columns = Map.groupBy(squares, ({ place }) => place.plate.angle);
-  return [...columns].sort(([a], [b]) => a - b).map(drawColumn).join('\n');
+  return `<g class="head">${[...columns].sort(([a], [b]) => a - b).map(drawColumn).join('\n')}</g>`;
 }
 
 function drawEye(squares, side) {

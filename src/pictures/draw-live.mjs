@@ -7,7 +7,7 @@ import { HAIR_COLORS } from '../robot/hair.mjs';
 import { TURN_RULES, drawLiving, placeRule } from '../robot/living.mjs';
 import { squaresOf } from '../robot/squares.mjs';
 import { STAGES } from '../film/stage.mjs';
-import { short } from './text.mjs';
+import { escapeXml, short } from './text.mjs';
 import { LIVE_WORDS } from '../words.mjs';
 
 export const MOST_LETTERS = 50_000; // GitHub does not draw a longer diagram.
@@ -22,6 +22,8 @@ const CELL = { width: COMPUTER.width / COLUMNS, height: COMPUTER.height / ROWS }
 const FONT = '-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans,Helvetica,Arial,sans-serif';
 
 const upTo = (count) => Array.from({ length: count }, (_, i) => i);
+// In a diagram a quote ends the text, and "#" starts a special letter. So both get their long names.
+const escapeWords = (words) => escapeXml(words).replaceAll('#', '&num;').replaceAll('"', '#quot;');
 
 // Everything is one SVG with no size. The CSS gives it a size, so without the CSS people see only one line of words.
 // Safari makes a diagram smaller on a phone only if it is made of SVG shapes, so the words are SVG too.
@@ -32,18 +34,18 @@ function drawStage(year, starCount) {
     .replace('id="me"', 'class="me"').replaceAll('"', "'").replaceAll('\n', '');
   // A screen reader reads only the words of the sleeping creature, and not all states at once.
   const say = (state) => {
-    const [bigLine, ...smallLines] = LIVE_WORDS[state];
+    const [bigLine, ...smallLines] = LIVE_WORDS[state].map(escapeWords);
     return `<text class='say ${state}' aria-hidden=true><tspan class=big>${bigLine}</tspan>`
       + `${smallLines.map((line, i) => `<tspan class=small x=0 dy=${i ? 24 : 30}>${line}</tspan>`).join('')}</text>`;
   };
   // On a computer both parts stand in one line at the top. So the call is on the first screen of a laptop too.
   const sleep = (state, newLine = '') => {
-    const [quietWords, call] = LIVE_WORDS[state];
+    const [quietWords, call] = LIVE_WORDS[state].map(escapeWords);
     return `<text class='say sleeps ${state}'><tspan class=hush>${quietWords}</tspan> <tspan class=call${newLine}>${call}</tspan></text>`;
   };
   const snore = `<g class=snore aria-hidden=true>${'<text class=z>z</text>'.repeat(3)}</g>`;
   const cells = `<g class=cells>${`<g>${'<rect/>'.repeat(COLUMNS)}</g>`.repeat(ROWS)}</g>`;
-  return `<div class=no>${LIVE_WORDS.noStyle}</div><svg class=st width=0 height=0><g class=all>${body}${snore}`
+  return `<div class=no>${escapeWords(LIVE_WORDS.noStyle)}</div><svg class=st width=0 height=0><g class=all>${body}${snore}`
     + `${sleep('sleep')}${sleep('sleepOnPhone', ' x=0 dy=26')}${say('awake')}${say('face')}${cells}</g></svg>`;
 }
 
@@ -79,12 +81,13 @@ skewX(atan(var(--i)*var(--S)/var(--d)))
 scale(calc((var(--cp)*(var(--C) + var(--g)*var(--S)) - var(--i)*var(--sp))/var(--d)),var(--d)) 
 skewY(atan((var(--S) - var(--g)*var(--C))*var(--sp)/var(--d)))}`;
 
-// Asleep: only two closed eyes are visible. After the mouse left, the creature waits a moment and then it falls asleep again.
+// Asleep: a dark head with two closed eyes. After the mouse left, the creature waits a moment and then it falls asleep again.
 const SLEEP_RULES = `
 .me{--open:.07;--blink:1;--smile:0;--float:0;--stretch:1;--yaw:0deg;--tip:0deg;--look-x:0;--look-y:0}
 .me{--left-x:-152;--left-y:46;--left-turn:0deg;--right-x:152;--right-y:46;--right-turn:0deg}
 .me,.me g,.shine{transition:transform .5s cubic-bezier(.4,0,.2,1) 2.5s}
-.me .hair,.me .column,.me .shine,.me .left-hand,.me .right-hand{opacity:0;transition:opacity .5s 2.6s,transform .5s 2.5s}
+.me .hair,.me .head,.me .shine,.me .left-hand,.me .right-hand{opacity:0;transition:opacity .5s 2.6s,transform .5s 2.5s}
+.me .head{opacity:.25}
 .me{animation:breathe 3.8s cubic-bezier(.37,0,.63,1) ${timesUntilRest(3.8)} alternate}
 @keyframes breathe{from{translate:0 2px}to{translate:0 -6px}}`;
 
@@ -98,7 +101,7 @@ const AWAKE_RULES = `
 .st:hover .me{--left-y:clamp(-72,46 + var(--my)*.6,72);--right-y:var(--left-y)}
 .st:hover .me,.st:hover .me g,.st:hover .shine{transition:transform .3s cubic-bezier(.2,.8,.3,1),opacity .25s}
 .st:hover .look{transition-duration:.12s;animation:wink 4.7s 1s ${timesUntilRest(4.7)}}
-.st:hover .hair,.st:hover .column,.st:hover .shine,.st:hover .left-hand,.st:hover .right-hand{opacity:1}
+.st:hover .hair,.st:hover .head,.st:hover .shine,.st:hover .left-hand,.st:hover .right-hand{opacity:1}
 .st:hover .me{animation:jump .5s cubic-bezier(.3,1.5,.5,1),float 3.8s .5s cubic-bezier(.37,0,.63,1) ${timesUntilRest(3.8)} alternate}
 .st:active .me{--stretch:.84}
 @keyframes jump{from{translate:0 14px}40%{translate:0 -16px}to{translate:0 2px}}

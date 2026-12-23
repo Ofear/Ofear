@@ -1,6 +1,6 @@
 // The words next to the body: the greeting and the list of facts.
 import { wordsByLanguage, wordsByRule, wordsBySystem } from '../senses.mjs';
-import { textTag } from './text.mjs';
+import { escapeXml, textTag } from './text.mjs';
 import { FACTS, FALLBACK_GREETING, GREETINGS, LANGUAGES, languageCodes, languageRules } from '../words.mjs';
 
 // The browser shows only the first child of <switch> whose language the visitor reads.
@@ -15,15 +15,15 @@ export function drawGreetings({ text, hello, see }) {
     const anchor = greeting.rightToLeft && text.anchor === 'start' ? 'end' : text.anchor;
     const more = `text-anchor="${anchor}"${greeting.rightToLeft ? ' direction="rtl"' : ''}`;
     return `<g${languageRule}>`
-      + textTag('hello', text.x, hello.y, { size: hello.size, weight: 700, more }, greeting.hello)
-      + textTag('see soft', text.x, see.y, { size: see.size, more }, greeting.see) + '</g>';
+      + textTag('hello', text.x, hello.y, { size: hello.size, weight: 700, more }, escapeXml(greeting.hello))
+      + textTag('see soft', text.x, see.y, { size: see.size, more }, escapeXml(greeting.see)) + '</g>';
   };
   return firstMatch(GREETINGS, drawOne, drawOne(FALLBACK_GREETING, ''));
 }
 
 // Chrome and Firefox tell all languages of the visitor, so there the names stand in one line. Safari tells only one language.
 function drawLanguages(fact, { valueX, size }, y, pictureWidth) {
-  const drawName = (name, languageRule = '') => `<text class="green" x="${valueX}" y="${y}"${languageRule}>${name}</text>`;
+  const drawName = (name, languageRule = '') => `<text class="green" x="${valueX}" y="${y}"${languageRule}>${escapeXml(name)}</text>`;
   const unknown = drawName(FACTS.languages.unknown);
   const names = wordsByLanguage(LANGUAGES.map(({ codes, name }) => ({ codes: languageCodes(codes), word: name })));
   const allCodes = LANGUAGES.map(({ codes }) => languageCodes(codes)).join(',');
@@ -40,7 +40,7 @@ function machineRow(device) {
   const { phone, computer } = FACTS;
   if (device === 'phone') return [phone.label, [wordsByRule({ 'apple-touch': phone.apple, 'not-apple-touch': phone.other })]];
   const words = wordsBySystem(computer).map((word) => `<tspan class="not-apple-touch">${word}</tspan>`);
-  return [computer.label, [...words, `<tspan class="apple-touch">${computer.apple}</tspan>`]];
+  return [computer.label, [...words, wordsByRule({ 'apple-touch': computer.apple })]];
 }
 
 export function drawFacts({ facts, device, width }) {
@@ -53,11 +53,11 @@ export function drawFacts({ facts, device, width }) {
     // If Safari says "dark" to a picture, it is true. If it says "light", nobody knows.
     [screen.label, [wordsByRule({ dark: screen.dark, 'light not-safari': screen.light, 'light safari': screen.safari })]],
     [languages.label, []],
-    [scripts.label, [scripts.none]],
-    [server.label, [server.none]],
+    [scripts.label, [escapeXml(scripts.none)]],
+    [server.label, [escapeXml(server.none)]],
   ];
   const languageRow = rows.findIndex(([label]) => label === languages.label);
-  const drawRow = ([label, values], i) => textTag(`fact${i} soft`, labelX, y + i * step, { size }, label)
+  const drawRow = ([label, values], i) => textTag(`fact${i} soft`, labelX, y + i * step, { size }, escapeXml(label))
     + values.map((value) => textTag(`fact${i} green gated`, valueX, y + i * step, { size, weight: 600, more: 'xml:space="preserve"' }, value)).join('');
   return `${rows.map(drawRow).join('\n')}\n${drawLanguages(`fact${languageRow}`, facts, y + languageRow * step, width)}`;
 }

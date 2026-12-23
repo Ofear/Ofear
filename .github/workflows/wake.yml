@@ -22,8 +22,6 @@ jobs:
     timeout-minutes: 5
     # GitHub tells a person who gave a star when "their" job fails. They did nothing wrong, so then the job never fails.
     continue-on-error: ${{ github.event_name == 'watch' }}
-    env:
-      GITHUB_TOKEN: ${{ github.token }}
     steps:
       # The newest commit, and not the one from the time of the star: when two stars come together, the first job already saved a new README.
       - uses: actions/checkout@v7
@@ -34,6 +32,8 @@ jobs:
           node-version: 24
       # This stops if GitHub sends a bad answer or a picture is broken. Then the old pictures stay.
       - run: node src/wake.mjs "$GITHUB_REPOSITORY_OWNER" pictures README.md
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
       # Only for people who copied this project: the README must show their pictures, and their stars must grow their hair.
       - name: Use my own pictures and my own stars in the README
@@ -45,11 +45,13 @@ jobs:
             -e "/One star on this project/s#github.com/Ofear/Ofear#github.com/$GITHUB_REPOSITORY#" README.md
 
       # The live Yomi stands inside the README. It changes only with new hair, a new month or new code.
+      # If somebody saved a change in the same minute, GitHub does not take this one. Then the next run does it.
       - name: Save the README if it changed
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git diff --quiet || (git commit --quiet --all --message='Yomi has new days or new hair' && git push --quiet)
+          git diff --quiet || git commit --quiet --all --message='Yomi has new days or new hair'
+          git push --quiet || echo '::warning::The README is not saved. The next run saves it.'
 
       # The pictures live on their own branch with one commit, so the project stays small.
       - name: Save the pictures

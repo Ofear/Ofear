@@ -25,6 +25,7 @@ export function checkPictures(pictures, days) {
   if (days.length < 365) throw new Error(`A year has at least 365 days, but GitHub sent ${days.length}.`);
   for (const [name, svg] of Object.entries(pictures)) {
     if (/NaN|undefined|Infinity/.test(svg)) throw new Error(`${name} has a broken number.`);
+    if (/&(?!#?\w+;)|<(?![a-z/!?])/i.test(svg.replace(/<!\[CDATA\[.*?\]\]>/gs, ''))) throw new Error(`${name} has a bare "&" or "<" in its words.`);
   }
   for (const shape of Object.keys(STAGES)) {
     const squares = pictures[`${shape}.svg`].split('<rect x="-5.5"').length - 1;

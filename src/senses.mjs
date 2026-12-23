@@ -1,6 +1,7 @@
 // How a picture with no JavaScript can know something about its visitor.
 // All of it happens in the browser of the visitor. Nothing is sent anywhere.
 import { readFileSync } from 'node:fs';
+import { escapeXml } from './pictures/text.mjs';
 
 const readFont = (name) => readFileSync(new URL(`../assets/${name}.woff2`, import.meta.url)).toString('base64');
 
@@ -47,17 +48,17 @@ export const senseStyle = () => `${BROWSER_STYLE}\n${systemStyle()}`;
 
 // Chrome and Firefox know all languages of the visitor, so they can show several words here.
 // Safari tells only one language and shows all words of such a line, so it gets a line of its own.
-export const wordsByLanguage = (words) => words.map(({ codes, word }) => `<tspan systemLanguage="${codes}">${word}  </tspan>`).join('');
+export const wordsByLanguage = (words) => words.map(({ codes, word }) => `<tspan systemLanguage="${codes}">${escapeXml(word)}  </tspan>`).join('');
 
 const gate = (rule) => `<tspan class="${rule}"> </tspan>`;
 
 // Four words on the same place. Only the word of the visitor's system stays in the picture.
 export const wordsBySystem = ({ windows, mac, linux, other }) => [
-  gate('if-windows') + windows,
-  gate('not-windows') + gate('if-mac') + mac,
-  gate('not-windows') + gate('not-mac') + gate('if-linux') + linux,
-  gate('not-windows') + gate('not-mac') + gate('not-linux') + other,
+  gate('if-windows') + escapeXml(windows),
+  gate('not-windows') + gate('if-mac') + escapeXml(mac),
+  gate('not-windows') + gate('not-mac') + gate('if-linux') + escapeXml(linux),
+  gate('not-windows') + gate('not-mac') + gate('not-linux') + escapeXml(other),
 ];
 
 // Several words in one place. The class rules above show only one of them.
-export const wordsByRule = (words) => Object.entries(words).map(([rule, word]) => `<tspan class="${rule}">${word}</tspan>`).join('');
+export const wordsByRule = (words) => Object.entries(words).map(([rule, word]) => `<tspan class="${rule}">${escapeXml(word)}</tspan>`).join('');
