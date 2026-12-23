@@ -6,7 +6,7 @@ import { chromium, firefox, webkit } from 'playwright';
 import { drawLive } from '../src/draw-live.mjs';
 import { drawPlay } from '../src/draw-play.mjs';
 import { drawWake } from '../src/draw-wake.mjs';
-import { AWAKE, WORDS } from '../src/film-wake.mjs';
+import { AWAKE, REST_AT, WORDS } from '../src/film-wake.mjs';
 import { FACTS, GOODBYE, LIVE_WORDS } from '../src/words.mjs';
 import { story } from './story.mjs';
 
@@ -69,6 +69,16 @@ function edges() {
   };
 }
 const bodiesOnStage = () => ['.flying', '.living'].filter((name) => getComputedStyle(document.querySelector(name)).visibility === 'visible');
+
+// Runs in the browser. What the creature in the film does with its eyes and hands.
+function filmState() {
+  const boxOf = (part) => part.getBoundingClientRect();
+  return {
+    bigSquares: [...document.querySelectorAll('.flying rect')].filter((square) => boxOf(square).width > 20).length,
+    eyeHeight: boxOf(document.querySelector('.lid')).height,
+    handY: boxOf(document.querySelector('.left-hand')).top,
+  };
+}
 
 // Waits until every soft move has ended. A slow computer needs more time than a fast one.
 async function movesToEnd(page) {
@@ -152,6 +162,11 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, la
       assert.deepEqual(await page.evaluate(bodiesOnStage), [body], `the body at second ${second}`);
       assert.deepEqual((await page.evaluate(visibleWords)).toSorted(), words.toSorted(), `the words at second ${second}`);
     }
+    const stateAt = async (second) => { await page.evaluate(stopAt, second); return page.evaluate(filmState); };
+    assert.equal((await stateAt(2.2)).bigSquares, 2, 'first only two eyes come out');
+    const [atRest, sleepy] = [await stateAt(REST_AT), await stateAt(WORDS.goodbye[1] - 1.5)];
+    assert.ok(atRest.eyeHeight > 38 && sleepy.eyeHeight < 30, `first awake, then sleepy: ${atRest.eyeHeight} ${sleepy.eyeHeight}`);
+    assert.ok(sleepy.handY > atRest.handY + 40, 'at the end the hands point down at the live Yomi');
   });
 
   test(`${name}: the live Yomi sleeps, wakes up when the mouse comes, laughs on its face, feels a press, and sleeps again`, async () => {
@@ -160,6 +175,7 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, la
     const asleep = { says: 'sleep', headIsVisible: false, hairIsVisible: false, snores: true, eyesAreOpen: false, smiles: false };
     const awake = { says: 'awake', headIsVisible: true, hairIsVisible: true, snores: false, eyesAreOpen: true, smiles: false };
     assert.deepEqual((await look()).mood, asleep);
+    await page.waitForFunction(() => [...document.querySelectorAll('.z')].some((z) => Number(getComputedStyle(z).opacity) > 0.5), null, { timeout: 4000 });
     assert.deepEqual((await page.evaluate(visibleWords)).filter((word) => word !== 'z').toSorted(), LIVE_WORDS.sleep.toSorted());
     assert.deepEqual((await look(800, 160)).mood, awake);
     assert.deepEqual((await page.evaluate(visibleWords)).toSorted(), LIVE_WORDS.awake.toSorted());
@@ -195,8 +211,8 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, la
     assert.ok(left.eyes.x < right.eyes.x - 80, `left and right: ${left.eyes.x} ${right.eyes.x}`);
     assert.ok(up.eyes.lookY < -4 && down.eyes.lookY > 4 && left.eyes.lookX < -4 && right.eyes.lookX > 4, 'the eyes look away from the mouse');
     assert.ok(up.handY < down.handY - 40, 'the hands follow the mouse up and down');
-    const overTheHead = [await look(214, 10), await look(214, 160), await look(214, 325), await look(370, 160)].map(({ mood }) => mood.says);
-    assert.deepEqual(overTheHead, ['awake', 'face', 'awake', 'awake'], 'above the head, on the face, under the head, next to the head');
+    const overTheHead = [await look(214, 10), await look(214, 160), await look(305, 230), await look(214, 325), await look(370, 160)].map(({ mood }) => mood.says);
+    assert.deepEqual(overTheHead, ['awake', 'face', 'face', 'awake', 'awake'], 'above the head, on the face, at the edge of the face, under the head, next to the head');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     assert.equal(await page.evaluate(() => document.getAnimations().length), 0, 'motion is off, but something moves');
   });

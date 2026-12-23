@@ -93,6 +93,8 @@ test('the live Yomi keeps its helpers: a slow network, a fast mouse, small and g
   assert.match(themeCSS, /and \(max-width:600px\)\{\.awake \.small,\.face \.small,\.hush\{display:none\}/, 'buttons cover the words in a small window');
   assert.match(themeCSS, /and \(max-width:420px\)\{\.say\{transform:/, 'buttons cover the words in a very small window');
   assert.match(themeCSS, /\.all\{transform:scale\(min\(1,/, 'the robot is cut when the window grows');
+  assert.match(themeCSS, /\.call\{font-weight:700;fill:var\(--fgColor-default\)!important\}/, 'black words in dark mode');
+  assert.match(themeCSS, /\.z\{font-weight:700;fill:/, 'the snoring has the color of the eyes');
   assert.match(themeCSS, /@media\(forced-colors:active\)\{[^@]*fill:CanvasText!important/, 'white words on white');
   assert.match(themeCSS, /@media not all [^{]*\{.*\.sleep\{display:none\}\.sleepOnPhone\{display:inline\}\}/, 'a phone has no mouse');
 });

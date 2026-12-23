@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { drawWake } from '../src/draw-wake.mjs';
 import { checkPictures, drawAll } from '../src/wake.mjs';
+import { STAGES } from '../src/stage.mjs';
 import { SHAPES, days, story, withYear } from './story.mjs';
 
 const pictures = drawAll(story);
@@ -79,11 +80,23 @@ test('the names of the months never touch each other, on any week of the year', 
 });
 
 test('broken pictures never replace good pictures', () => {
-  checkPictures(pictures, days);
-  assert.throws(() => checkPictures(pictures, days.slice(0, 300)), /at least 365 days/);
+  assert.throws(() => drawAll(withYear(days.slice(0, 300))), /at least 365 days/);
   assert.throws(() => checkPictures({ ...pictures, 'see.svg': '<svg x="NaN"/>' }, days), /see\.svg has a broken number/);
   for (const shape of SHAPES) {
     const oneSquareLess = pictures[`${shape}.svg`].replace(/<rect x="-5.5".*\n/, '');
     assert.throws(() => checkPictures({ ...pictures, [`${shape}.svg`]: oneSquareLess }, days), new RegExp(`${shape}\\.svg has 367 squares for 368 days`));
   }
+});
+
+test('every group of words has its own place', () => {
+  for (const [shape, { hello, see, facts }] of Object.entries(STAGES)) {
+    assert.ok(see.y - see.size > hello.y, `${shape}: "I can see you" is on top of "Hello"`);
+    assert.ok(facts.y - facts.size > see.y, `${shape}: the facts are on top of "I can see you"`);
+  }
+});
+
+test('small helpers: dark mode in a tab of its own, the end of a long list, and a phone in the big picture', () => {
+  for (const [name, svg] of allPictures) assert.match(svg, /color-scheme:light dark/, `${name} has a white page in dark mode`);
+  assert.match(pictures['wide.svg'], /\.fading\{fill:url\(#fade\)\}/);
+  assert.match(pictures['play.svg'], /@media \(pointer:coarse\)\{\.finger\{display:inline\}\.mouse\{display:none\}\}/, 'a phone has no mouse');
 });

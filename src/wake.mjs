@@ -9,17 +9,18 @@ import { putLiveYomi } from './readme.mjs';
 import { STAGES } from './stage.mjs';
 import { fetchYear } from './year.mjs';
 
-// The name of each picture file, and its content.
+// The name of each picture file, and its content. A broken picture stops the job, so the good old ones stay.
 export function drawAll(story) {
   const withStill = (name, draw) => [[`${name}.svg`, draw(false)], [`${name}-still.svg`, draw(true)]];
-  return Object.fromEntries([
+  const pictures = Object.fromEntries([
     ...Object.keys(STAGES).flatMap((shape) => withStill(shape, (still) => drawWake({ ...story, shape, still }))),
     ['play.svg', drawPlay(story)],
     ...MINI_NAMES.flatMap((name) => withStill(name, (still) => drawMini(name, { still }))),
   ]);
+  checkPictures(pictures, story.year.days);
+  return pictures;
 }
 
-// The last look before new pictures replace the good old ones.
 export function checkPictures(pictures, days) {
   if (days.length < 365) throw new Error(`A year has at least 365 days, but GitHub sent ${days.length}.`);
   for (const [name, svg] of Object.entries(pictures)) {
@@ -37,7 +38,6 @@ async function main([login, folder, readmeFile]) {
   }
   const story = await fetchYear(login, process.env.GITHUB_TOKEN);
   const pictures = drawAll(story);
-  checkPictures(pictures, story.year.days);
   await mkdir(folder, { recursive: true });
   await Promise.all(Object.entries(pictures).map(([name, svg]) => writeFile(join(folder, name), svg)));
   await writeFile(readmeFile, putLiveYomi(await readFile(readmeFile, 'utf8'), login, story));
