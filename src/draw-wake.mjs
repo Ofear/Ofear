@@ -2,7 +2,7 @@
 import { COLOR_STYLE, GLOW } from './colors.mjs';
 import { clockOf } from './clock.mjs';
 import { drawFacts, drawGreetings } from './draw-words.mjs';
-import { AWAKE, EYES_WAKE, FILM_SECONDS, LEAVE, RETURN, STILL_POSE, WORDS, wakeFilm } from './film-wake.mjs';
+import { AWAKE, EYES_WAKE, FILM_SECONDS, LEAVE, REST_AT, RETURN, STILL_POSE, WORDS, wakeFilm } from './film-wake.mjs';
 import { drawFlight } from './flight.mjs';
 import { hairStyle } from './hair.mjs';
 import { drawLiving, holdPose, livingStyle, moveByFilm } from './living.mjs';
@@ -64,14 +64,14 @@ function drawLabels({ days }, stage) {
 
 function drawCard(year, stage) {
   const { x, y, width, height } = stage.card;
-  return `<g class="card"><text x="1" y="17" font-size="16">${year.total} contribution${year.total === 1 ? '' : 's'} in the last year</text>
+  return `<g class="card"><text x="1" y="17" font-size="16">${year.total.toLocaleString('en-US')} contribution${year.total === 1 ? '' : 's'} in the last year</text>
 <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="6" fill="none" stroke="var(--line)"/>${stage.hasLabels ? drawLabels(year, stage) : ''}</g>`;
 }
 
 export function drawWake({ year, starCount = 0, shape = 'wide', still = false }) {
   const stage = STAGES[shape];
   const { middle, width, height, zoom } = stage;
-  const clock = clockOf(FILM_SECONDS);
+  const clock = clockOf(FILM_SECONDS, REST_AT);
   const squares = squaresOf(year.days, stage);
   const flight = still ? { style: '', svg: '' } : drawFlight(squares, stage, clock);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img">

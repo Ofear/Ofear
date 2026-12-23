@@ -10,7 +10,7 @@ const SAMPLE_DAYS = Array.from({ length: 371 }, (_, i) => ({ week: Math.floor(i 
 // The first line tells who it is, how much hair it has, from which month its days are, and which code drew it.
 // If all of this is the same, nothing is new. So the README changes about once a month and not every day.
 function firstLineOf(login, { year, starCount }) {
-  const look = createHash('sha1').update(drawLive({ year: { days: SAMPLE_DAYS } })).digest('hex').slice(0, 7);
+  const look = createHash('sha1').update(drawLive({ year: { days: SAMPLE_DAYS }, starCount: MOST_HAIRS_HERE })).digest('hex').slice(0, 7);
   return `<!-- Yomi of ${login}, hairs: ${Math.min(starCount, MOST_HAIRS_HERE)}, days until: ${year.days.at(-1).date.slice(0, 7)}, look: ${look} -->`;
 }
 

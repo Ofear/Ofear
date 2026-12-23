@@ -12,7 +12,7 @@ function widthOf(line) {
   return [...line].reduce((sum, letter) => sum + (/[\u1100-\uffdc]|\p{Emoji_Presentation}/u.test(letter) ? 1.05 : /[A-Z@]/.test(letter) ? 0.75 : 0.57), 0);
 }
 
-// A few lines under each other that come and go together. A long name makes the letters smaller, so the words always fit.
+// A few lines under each other that come and go together. A long line gets smaller letters, so the words always fit.
 export function drawLines(name, lines, { x, anchor, width }, { y, step, size }) {
   const fitting = Math.min(size, Math.floor(width / Math.max(...lines.map(widthOf))));
   const look = { size: fitting, weight: 600, more: `text-anchor="${anchor}"` };

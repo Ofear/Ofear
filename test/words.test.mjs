@@ -93,3 +93,11 @@ test('each system is known by its own fonts', () => {
   assert.match(fontsOf('mac'), /Helvetica Neue/);
   assert.match(fontsOf('linux'), /DejaVu Sans/);
 });
+
+test('each word is for the right visitor', () => {
+  const { screen, computer, phone, browser } = FACTS;
+  const wanted = [[screen.dark, 'dark'], [screen.light, 'light'], [computer.windows, 'Windows'], [computer.mac, 'Mac'], [computer.linux, 'Linux'],
+    [phone.other, 'not an'], [browser.chrome, 'Chrom'], [browser.firefox, 'Firefox'], [browser.safari, 'WebKit']];
+  for (const [words, start] of wanted) assert.ok(words.startsWith(start), `${words} must start with ${start}`);
+  assert.ok(pictures.phone.includes(`<tspan class="apple-touch">${phone.apple}</tspan><tspan class="not-apple-touch">${phone.other}</tspan>`));
+});

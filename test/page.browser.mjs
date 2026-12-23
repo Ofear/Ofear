@@ -43,9 +43,20 @@ function testPage(engine, launch) {
   });
 }
 
+// A project can get a new name, or become private.
+function testLinks() {
+  test('every GitHub link in the README opens a page', async () => {
+    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+    const links = new Set([...readme.matchAll(/https:\/\/github\.com\/[\w./-]+/g)].map(([link]) => link));
+    const answers = await Promise.all([...links].map(async (link) => ({ link, status: (await fetch(link)).status })));
+    assert.deepEqual(answers.filter(({ status }) => status !== 200), []);
+  });
+}
+
 // The browsers work at the same time, but the checks of one browser share a page, so they go one after the other.
 const inOrder = { concurrency: false };
 describe(`the page of ${user}`, { concurrency: true, timeout: 90_000 }, () => {
+  testLinks();
   describe('chromium', inOrder, () => testPage(chromium, { channel: 'chromium' }));
   describe('firefox', inOrder, () => testPage(firefox));
   describe('webkit', inOrder, () => testPage(webkit));

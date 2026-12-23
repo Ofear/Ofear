@@ -6,7 +6,7 @@ import { chromium, firefox, webkit } from 'playwright';
 import { drawLive } from '../src/draw-live.mjs';
 import { drawPlay } from '../src/draw-play.mjs';
 import { drawWake } from '../src/draw-wake.mjs';
-import { AWAKE } from '../src/film-wake.mjs';
+import { AWAKE, WORDS } from '../src/film-wake.mjs';
 import { FACTS, GOODBYE, LIVE_WORDS } from '../src/words.mjs';
 import { story } from './story.mjs';
 
@@ -26,9 +26,9 @@ const browsers = [
 
 const addressOf = (svg) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
 
-// The live Yomi without GitHub around it: its label and its CSS in an empty page.
+// The live Yomi with some hair and without GitHub around it: its label and its CSS in an empty page.
 function liveAddress() {
-  const source = drawLive(story);
+  const source = drawLive({ ...story, starCount: 7 });
   const { themeCSS } = JSON.parse(/%%\{init: (.*)\}%%/.exec(source)[1]);
   const label = /A\["(.*)"\]:::m/.exec(source)[1];
   return `data:text/html;charset=utf-8;base64,${Buffer.from(`<style>body{margin:0}${themeCSS}</style><div class="node m">${label}</div>`).toString('base64')}`;
@@ -85,12 +85,17 @@ function liveState() {
   const eyes = [...document.querySelectorAll('.lid')].map((part) => part.getBoundingClientRect());
   const middle = (from, size) => eyes.reduce((sum, eye) => sum + eye[from] + eye[size] / 2, 0) / eyes.length;
   const says = [...document.querySelectorAll('.say')].filter((text) => styleOf(text).display !== 'none' && styleOf(text).opacity === '1');
+  const isVisible = (name) => styleOf(document.querySelector(name)).opacity === '1';
+  const { m41: lookX, m42: lookY } = new DOMMatrix(styleOf(document.querySelector('.look')).transform); // the eyes move inside the head too
   return {
-    says: says.map((text) => text.classList[1]).join(),
-    headIsVisible: styleOf(document.querySelector('.column')).opacity === '1',
+    mood: {
+      says: says.map((text) => [...text.classList].at(-1)).join(), headIsVisible: isVisible('.column'), hairIsVisible: isVisible('.hair'),
+      snores: isVisible('.snore'), eyesAreOpen: Math.max(...eyes.map(({ height }) => height)) > 25,
+      smiles: styleOf(document.querySelector('.me')).getPropertyValue('--smile').trim() === '1',
+    },
     headHeight: document.querySelector('.me').getBoundingClientRect().height,
-    eyesAreOpen: Math.max(...eyes.map(({ height }) => height)) > 25,
-    eyes: { x: middle('left', 'width'), y: middle('top', 'height') },
+    eyes: { x: middle('left', 'width'), y: middle('top', 'height'), lookX, lookY },
+    handY: document.querySelector('.left-hand').getBoundingClientRect().top,
   };
 }
 
@@ -137,10 +142,10 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, la
       [1, '.flying', []],
       [4, '.flying', []],
       [7.8, '.living', ['Bonjour.', 'Je te vois.']],
-      [13, '.living', ['Bonjour.', 'Je te vois.', ...facts(FACTS.screen.dark)]],
-      [17, '.living', GOODBYE],
-      [21, '.flying', []],
-      [5 * 22.9 + 1, '.flying', []], // after the last time it rests as a graph
+      [WORDS.hello[1] - 1, '.living', ['Bonjour.', 'Je te vois.', ...facts(FACTS.screen.dark)]],
+      [WORDS.goodbye[1] - 1, '.living', GOODBYE],
+      [AWAKE.to + 1, '.flying', []],
+      [9999, '.living', ['Bonjour.', 'Je te vois.', ...facts(FACTS.screen.dark)]], // after the last time it rests, and it is awake
     ];
     for (const [second, body, words] of moments) {
       await page.evaluate(stopAt, second);
@@ -152,28 +157,46 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, la
   test(`${name}: the live Yomi sleeps, wakes up when the mouse comes, laughs on its face, feels a press, and sleeps again`, async () => {
     const page = await open(liveAddress(), { viewport: { width: 1000, height: 500 } });
     const look = async (x, y) => { if (x !== undefined) await page.mouse.move(x, y); await movesToEnd(page); return page.evaluate(liveState); };
-    const is = ({ says, headIsVisible, eyesAreOpen }) => ({ says, headIsVisible, eyesAreOpen });
-    const asleep = { says: 'sleep', headIsVisible: false, eyesAreOpen: false }, awake = { says: 'awake', headIsVisible: true, eyesAreOpen: true };
-    assert.deepEqual(is(await look()), asleep);
-    assert.deepEqual(is(await look(800, 160)), awake);
+    const asleep = { says: 'sleep', headIsVisible: false, hairIsVisible: false, snores: true, eyesAreOpen: false, smiles: false };
+    const awake = { says: 'awake', headIsVisible: true, hairIsVisible: true, snores: false, eyesAreOpen: true, smiles: false };
+    assert.deepEqual((await look()).mood, asleep);
+    assert.deepEqual((await page.evaluate(visibleWords)).filter((word) => word !== 'z').toSorted(), LIVE_WORDS.sleep.toSorted());
+    assert.deepEqual((await look(800, 160)).mood, awake);
     assert.deepEqual((await page.evaluate(visibleWords)).toSorted(), LIVE_WORDS.awake.toSorted());
-    const face = await look(250, 160);
-    assert.equal(face.says, 'face');
+    const face = await look(214, 160);
+    assert.equal(face.mood.says, 'face');
+    assert.ok(face.mood.smiles);
     await page.mouse.down();
     assert.ok((await look()).headHeight < face.headHeight * 0.92, 'a press makes the head flat');
     await page.mouse.up();
-    assert.deepEqual(is(await look(980, 480)), asleep);
+    await look(800, 160);
+    await page.mouse.move(980, 480);
+    await page.waitForTimeout(1000);
+    assert.deepEqual((await page.evaluate(liveState)).mood, awake, 'it waits a moment before it falls asleep');
+    assert.deepEqual((await look()).mood, asleep);
+
+    // A finger jumps: it is away for a moment, and then it is at another place. The old words must be gone at once.
+    await look(800, 160);
+    for (const [x, words] of [[214, LIVE_WORDS.face], [800, LIVE_WORDS.awake]]) {
+      await page.mouse.move(980, 480);
+      await page.waitForTimeout(100);
+      await page.mouse.move(x, 160);
+      await page.waitForTimeout(400);
+      assert.deepEqual((await page.evaluate(visibleWords)).toSorted(), words.toSorted());
+    }
   });
 
   test(`${name}: the live Yomi looks at the mouse in every direction, and laughs only when the mouse is on its face`, async () => {
     const page = await open(liveAddress(), { viewport: { width: 1000, height: 500 } });
     const look = async (x, y) => { await page.mouse.move(x, y); await movesToEnd(page); return page.evaluate(liveState); };
-    await look(420, 160);
-    const [up, down, left, right] = [await look(420, 10), await look(420, 320), await look(5, 160), await look(800, 160)];
+    await look(400, 160);
+    const [up, down, left, right] = [await look(400, 10), await look(400, 320), await look(5, 160), await look(800, 160)];
     assert.ok(up.eyes.y < down.eyes.y - 40, `up and down: ${up.eyes.y} ${down.eyes.y}`);
     assert.ok(left.eyes.x < right.eyes.x - 80, `left and right: ${left.eyes.x} ${right.eyes.x}`);
-    const overTheHead = [await look(250, 10), await look(250, 160), await look(250, 325)].map(({ says }) => says);
-    assert.deepEqual(overTheHead, ['awake', 'face', 'awake'], 'above the head, on the face, under the head');
+    assert.ok(up.eyes.lookY < -4 && down.eyes.lookY > 4 && left.eyes.lookX < -4 && right.eyes.lookX > 4, 'the eyes look away from the mouse');
+    assert.ok(up.handY < down.handY - 40, 'the hands follow the mouse up and down');
+    const overTheHead = [await look(214, 10), await look(214, 160), await look(214, 325), await look(370, 160)].map(({ mood }) => mood.says);
+    assert.deepEqual(overTheHead, ['awake', 'face', 'awake', 'awake'], 'above the head, on the face, under the head, next to the head');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     assert.equal(await page.evaluate(() => document.getAnimations().length), 0, 'motion is off, but something moves');
   });

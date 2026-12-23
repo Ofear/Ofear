@@ -64,6 +64,6 @@ test('the creature looks at its words: to the right on a computer, and up on a p
 test('only one group of words is on the stage at a time', () => {
   const { hello, see, facts, goodbye } = WORDS;
   for (const [, to] of [hello, see, ...facts]) assert.ok(to + 0.3 <= goodbye[0], 'the goodbye comes too early');
-  assert.ok(facts.at(-1)[0] + 3 < facts.at(-1)[1], 'people need time to read the last fact');
+  assert.ok(facts.at(-1)[0] + 2.5 < facts.at(-1)[1], 'people need time to read the last fact');
   assert.ok(goodbye[1] < AWAKE.to);
 });

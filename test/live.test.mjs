@@ -22,7 +22,8 @@ test('the diagram has no letters that GitHub takes out or reads as something els
 });
 
 test('every cell has a place and a rule for the mouse', () => {
-  const rows = label.match(/<g>(?:<rect\/>)+<\/g>/g).length, columns = label.split('<rect/>').length / rows - 1 / rows;
+  const cellRows = label.match(/<g>(?:<rect\/>)+<\/g>/g);
+  const rows = cellRows.length, columns = cellRows[0].match(/<rect\/>/g).length;
   for (const [name, size, move] of [['x', columns, 'rect'], ['y', rows, 'g']]) {
     const numbers = [...themeCSS.matchAll(new RegExp(`\\.st:has\\(\\.cells ${move}:nth-child\\((\\d+)\\)[^{]*\\{--${name}:(\\d+)\\}`, 'g'))];
     assert.deepEqual(numbers.map(([, child, value]) => child - value), Array(size).fill(1), name);
@@ -32,12 +33,17 @@ test('every cell has a place and a rule for the mouse', () => {
 });
 
 test('the corner of the diagram, the stage and the cells belong together, on a computer and on a phone', () => {
-  for (const [device, width, height] of [['hover', 846, 330], ['none', 360, 435]]) {
-    const rules = themeCSS.split(`@media(hover:${device}){`)[1];
+  for (const [device, width, height] of [['all', 846, 330], ['not all', 360, 435]]) {
+    const rules = themeCSS.split(`@media ${device} and (hover:hover) and (pointer:fine){`)[1];
     assert.ok(rules.startsWith(`.corner{transform:translate(${width - 1}px,${height - 1}px)!important}`), device);
     for (const part of ['.m foreignObject', '.st']) assert.ok(rules.includes(`${part}{width:${width}px;height:${height}px}`), `${device} ${part}`);
     assert.ok(rules.includes(`.cells{transform:scale(${width / 846},${height / 330})}`), device);
   }
+});
+
+test('the live Yomi rests after about two minutes, so an open page does not use the battery', () => {
+  assert.doesNotMatch(themeCSS, /infinite/);
+  assert.match(themeCSS, /animation:snore 4\.2s 29[;}]/);
 });
 
 test('every star is a hair here too, up to 100, and every color of the body has a rule', () => {
@@ -51,8 +57,9 @@ test('people who cannot see it, and apps that cannot draw it, get words', () => 
   assert.ok(source.startsWith(`%% ${LIVE_WORDS.forApps}\n`));
   assert.ok(label.startsWith(`<div class=no>${LIVE_WORDS.noStyle}</div>`));
   assert.match(source, /accTitle: Yomi.*\n\s+accDescr: The robot sleeps until your mouse wakes it up\./);
-  const readAloud = [...label.matchAll(/<text class='say (\w+)'>/g)].map(([, state]) => state);
-  assert.deepEqual(readAloud, ['sleep', 'sleepOnPhone'], 'a screen reader must not read all states at once');
+  const readAloud = [...label.matchAll(/<text class='say sleeps (\w+)'>/g)].map(([, state]) => state);
+  assert.deepEqual(readAloud, ['sleep', 'sleepOnPhone']);
+  assert.equal(label.match(/<text class='say \w+' aria-hidden=true>/g).length, 2, 'a screen reader must not read all states at once');
 });
 
 test('the README gets a new Yomi only for a new owner, new hair, a new month or new code', () => {
@@ -62,7 +69,9 @@ test('the README gets a new Yomi only for a new owner, new hair, a new month or 
   assert.match(firstLine, /^<!-- Yomi of ada, hairs: 3, days until: 2026-12, look: \w{7} -->$/);
   assert.equal(first, `Before\n${firstLine}\n\`\`\`mermaid\n${drawLive({ ...story, starCount: 3 })}\`\`\`\n<!-- end of Yomi -->\nAfter\n`);
 
-  const nextDay = [...days.slice(1), { ...days.at(-1), date: '2026-12-24', count: 5, level: 2 }];
+  const quietDay = days.findIndex(({ count }) => count === 0);
+  const nextDay = days.with(quietDay, { ...days[quietDay], count: 5, level: 2 });
+  assert.notEqual(drawLive(withYear(nextDay)), drawLive(withYear(days)), 'the next day must look different, or this test sees nothing');
   const nextMonth = [...days.slice(1), { ...days.at(-1), date: '2027-01-01' }];
   assert.equal(put(first, 'ada', 3, nextDay), first, 'one more day is not enough');
   assert.match(put(first, 'ada', 3, nextMonth), /days until: 2027-01,/);
@@ -75,4 +84,15 @@ test('the README gets a new Yomi only for a new owner, new hair, a new month or 
 
 test('an owner can take the live Yomi out of the README', () => {
   assert.equal(putLiveYomi('Only words\n', 'ada', story), 'Only words\n');
+});
+
+test('the live Yomi keeps its helpers: a slow network, a fast mouse, small and growing windows, strong colors, phones', () => {
+  const config = JSON.parse(/%%\{init: (.*)\}%%/.exec(source)[1]);
+  assert.equal(config.layout, 'dagre', 'the big engine is too late on a slow network');
+  assert.match(themeCSS, /\.plate\{[^}]*skewX\(/, 'with one "matrix" thin lines fly out of the head');
+  assert.match(themeCSS, /and \(max-width:600px\)\{\.awake \.small,\.face \.small,\.hush\{display:none\}/, 'buttons cover the words in a small window');
+  assert.match(themeCSS, /and \(max-width:420px\)\{\.say\{transform:/, 'buttons cover the words in a very small window');
+  assert.match(themeCSS, /\.all\{transform:scale\(min\(1,/, 'the robot is cut when the window grows');
+  assert.match(themeCSS, /@media\(forced-colors:active\)\{[^@]*fill:CanvasText!important/, 'white words on white');
+  assert.match(themeCSS, /@media not all [^{]*\{.*\.sleep\{display:none\}\.sleepOnPhone\{display:inline\}\}/, 'a phone has no mouse');
 });

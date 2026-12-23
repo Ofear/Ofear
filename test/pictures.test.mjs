@@ -47,10 +47,10 @@ test('time in every animation goes forward, from 0% to 100%', () => {
   }
 });
 
-test('the pictures in the README rest after about two minutes, so an open page does not use the battery', () => {
-  for (const [name, svg] of allPictures.filter(([file]) => file !== 'play.svg')) {
+test('every picture rests after about two minutes, so an open page does not use the battery', () => {
+  for (const [name, svg] of allPictures) {
     assert.doesNotMatch(svg, /infinite/, name);
-    for (const [, seconds, times] of svg.matchAll(/([\d.]+)s linear (\d+) forwards/g)) {
+    for (const [, seconds, times] of svg.matchAll(/([\d.]+)s linear ([\d.]+) forwards/g)) {
       assert.ok(seconds * times > 90 && seconds * times < 150, `${name} plays for ${seconds * times} seconds`);
     }
   }

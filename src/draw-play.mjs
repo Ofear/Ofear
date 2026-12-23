@@ -1,7 +1,7 @@
 // A big picture that opens in its own tab. The head follows the mouse, and it feels a press.
 // There is still no JavaScript: the picture is full of invisible fields, and CSS knows which field is under the mouse.
 import { COLOR_STYLE, GLOW } from './colors.mjs';
-import { clockOf } from './clock.mjs';
+import { clockOf, timesUntilRest } from './clock.mjs';
 import { drawLiving, livingStyle } from './living.mjs';
 import { squaresOf } from './squares.mjs';
 import { STAGES } from './stage.mjs';
@@ -68,7 +68,7 @@ export function drawPlay({ year, starCount = 0 }) {
 @media (prefers-color-scheme:dark){:root{background:#0d1117}}
 ${livingStyle(stage)}
 .field{fill:transparent}
-#me{pointer-events:none;${poseRules(REST_POSE)};transition:${TRANSITIONS.join(',')};${play('blink')},float 3.8s cubic-bezier(.37,0,.63,1) infinite alternate}
+#me{pointer-events:none;${poseRules(REST_POSE)};transition:${TRANSITIONS.join(',')};${play('blink')},float 3.8s cubic-bezier(.37,0,.63,1) ${timesUntilRest(3.8)} alternate}
 @keyframes blink{0%,${percent(2)}{--blink:1}${percent(2.08)}{--blink:.08}${percent(2.24)},${percent(4.7)}{--blink:1}\
 ${percent(4.78)}{--blink:.08}${percent(4.94)},100%{--blink:1}}
 @keyframes float{0%{--float:2}100%{--float:-7}}

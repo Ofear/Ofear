@@ -22,7 +22,7 @@ export function drawGreetings({ text, hello, see }) {
 }
 
 // Chrome and Firefox tell all languages of the visitor, so there the names stand in one line. Safari tells only one language.
-function drawLanguages({ valueX, y, size }, pictureWidth) {
+function drawLanguages(fact, { valueX, size }, y, pictureWidth) {
   const drawName = (name, languageRule = '') => `<text class="green" x="${valueX}" y="${y}"${languageRule}>${name}</text>`;
   const unknown = drawName(FACTS.languages.unknown);
   const names = wordsByLanguage(LANGUAGES.map(({ codes, name }) => ({ codes: languageCodes(codes), word: name })));
@@ -30,7 +30,7 @@ function drawLanguages({ valueX, y, size }, pictureWidth) {
   // A long list fades out at the edge of the picture.
   return `<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="${pictureWidth - 80}" x2="${pictureWidth - 4}">`
     + '<stop stop-color="var(--green)"/><stop offset="1" stop-color="var(--green)" stop-opacity="0"/></linearGradient>'
-    + `<g class="fact0" font-size="${size}" font-weight="600">`
+    + `<g class="${fact}" font-size="${size}" font-weight="600">`
     + `<g class="not-safari"><text class="fading gated" x="${valueX}" y="${y}" xml:space="preserve">${names}</text>`
     + `<switch><g systemLanguage="${allCodes}"/>${unknown}</switch></g>`
     + `<g class="safari">${firstMatch(LANGUAGES, ({ name }, languageRule) => drawName(name, languageRule), unknown)}</g></g>`;
@@ -46,15 +46,17 @@ function machineRow(device) {
 export function drawFacts({ facts, device, width }) {
   const { labelX, valueX, y, step, size } = facts;
   const { languages, screen, browser, scripts, server } = FACTS;
+  // The computer comes first, because nobody expects that a picture knows it.
   const rows = [
-    [languages.label, []],
-    [screen.label, [wordsByRule({ dark: screen.dark, light: screen.light })]],
     machineRow(device),
     [browser.label, [wordsByRule({ chrome: browser.chrome, firefox: browser.firefox, safari: browser.safari })]],
+    [screen.label, [wordsByRule({ dark: screen.dark, light: screen.light })]],
+    [languages.label, []],
     [scripts.label, [scripts.none]],
     [server.label, [server.none]],
   ];
+  const languageRow = rows.findIndex(([label]) => label === languages.label);
   const drawRow = ([label, values], i) => textTag(`fact${i} soft`, labelX, y + i * step, { size }, label)
     + values.map((value) => textTag(`fact${i} green gated`, valueX, y + i * step, { size, weight: 600, more: 'xml:space="preserve"' }, value)).join('');
-  return `${rows.map(drawRow).join('\n')}\n${drawLanguages(facts, width)}`;
+  return `${rows.map(drawRow).join('\n')}\n${drawLanguages(`fact${languageRow}`, facts, y + languageRow * step, width)}`;
 }

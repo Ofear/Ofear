@@ -25,7 +25,10 @@ jobs:
     env:
       GITHUB_TOKEN: ${{ github.token }}
     steps:
+      # The newest commit, and not the one from the time of the star: when two stars come together, the first job already saved a new README.
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -38,7 +41,8 @@ jobs:
         run: |
           sed --in-place \
             -e "s#githubusercontent.com/Ofear/Ofear/#githubusercontent.com/$GITHUB_REPOSITORY/#g" \
-            -e "/Give it a hair/s#github.com/Ofear/Ofear#github.com/$GITHUB_REPOSITORY#" README.md
+            -e "/See the code/s#github.com/Ofear/Ofear#github.com/$GITHUB_REPOSITORY#" \
+            -e "/One star on this project/s#github.com/Ofear/Ofear#github.com/$GITHUB_REPOSITORY#" README.md
 
       # The live Yomi stands inside the README. It changes only with new hair, a new month or new code.
       - name: Save the README if it changed

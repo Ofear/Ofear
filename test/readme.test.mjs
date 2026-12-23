@@ -48,13 +48,34 @@ test('the film is a link to the big picture, people can hide it, and people who 
 
 test('the name of the owner of a copy goes into all picture links, and only one link stays with this project', () => {
   const workflow = readFileSync(new URL('../.github/workflows/wake.yml', import.meta.url), 'utf8');
-  // The two sed rules of the workflow: /only lines with this text/s#from#to#
+  // The sed rules of the workflow: /only lines with this text/s#from#to#
   const rules = [...workflow.matchAll(/-e "(?:\/([\w ]+)\/)?s#([^#]+)#([^#]+)#g?"/g)]
     .map(([, onlyIn = '', from, to]) => ({ onlyIn, from, to: to.replace('$GITHUB_REPOSITORY', 'ada/ada') }));
-  assert.equal(rules.length, 2);
+  assert.equal(rules.length, 3);
   const change = (line) => rules.reduce((now, { onlyIn, from, to }) => (now.includes(onlyIn) ? now.replaceAll(from, to) : now), line);
   const copy = readme.split('\n').map(change).join('\n');
   assert.equal(copy.match(/githubusercontent\.com\/Ofear/g), null);
-  assert.match(copy, /\[Give it a hair\]\(https:\/\/github\.com\/ada\/ada\)/);
+  assert.match(copy, /\[One star on this project\]\(https:\/\/github\.com\/ada\/ada\)/);
+  assert.match(copy, /\[See the code\]\(https:\/\/github\.com\/ada\/ada\/tree\/main\/src\)/);
   assert.match(copy, /Open \[this project\]\(https:\/\/github\.com\/Ofear\/Ofear\) and press/);
+});
+
+test('the jobs save their work, and they do not disturb other people', () => {
+  const job = (name) => readFileSync(new URL(`../.github/workflows/${name}.yml`, import.meta.url), 'utf8');
+  assert.match(job('wake'), /continue-on-error: \$\{\{ github\.event_name == 'watch' \}\}/);
+  assert.match(job('wake'), /ref: \$\{\{ github\.ref_name \}\}/, 'two stars at the same time: the second job needs the newest commit');
+  assert.match(job('wake'), /git commit [^\n]*&& git push --quiet\)/);
+  assert.match(job('wake'), /git push --quiet --force origin pictures/);
+  assert.match(job('page'), /if: github\.repository == 'Ofear\/Ofear'/);
+});
+
+test('on a tablet the photo of Robin has its own row', () => {
+  assert.match(readme, /<source media="[^"]*\(min-width: 768px\) and \(max-width: 1011px\)" width="640" srcset="[^"]*robin\.webp">/);
+});
+
+test('links inside the page have the long form: on a profile page the short form works only in Firefox', () => {
+  const headings = [...readme.matchAll(/^#+ (.*)$/gm)].map(([, words]) => `#user-content-${words.toLowerCase().replace(/[^\w ]/g, '').replaceAll(' ', '-')}`);
+  const links = [...readme.matchAll(/\]\((#[^)]*)\)/g)].map(([, link]) => link);
+  assert.ok(links.length > 0);
+  assert.deepEqual(links.filter((link) => !headings.includes(link)), []);
 });

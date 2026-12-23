@@ -1,6 +1,7 @@
 // The live Yomi: the same body inside a diagram. GitHub draws a "mermaid" diagram in the page itself, and a diagram can bring
 // its own CSS. CSS feels the mouse. So here the creature sleeps until the real mouse of the visitor wakes it up, and then its
 // head follows the mouse. There is still no JavaScript of ours.
+import { timesUntilRest } from './clock.mjs';
 import { SQUARE_COLORS, bodyColor } from './colors.mjs';
 import { HAIR_COLORS } from './hair.mjs';
 import { TURN_RULES, drawLiving, placeRule } from './living.mjs';
@@ -12,8 +13,8 @@ import { LIVE_WORDS } from './words.mjs';
 export const MOST_LETTERS = 50_000; // GitHub does not draw a longer diagram.
 export const MOST_HAIRS_HERE = 100;
 
-const COMPUTER = { width: 846, height: 330, middle: { x: 250, y: 162 }, zoom: 1.2, words: { x: 512, y: 104, big: 30, small: 16 } };
-const PHONE = { width: 360, height: 435, middle: { x: 180, y: 216 }, zoom: 1, words: { x: 8, y: 30, big: 26, small: 14.5 } };
+const COMPUTER = { width: 846, height: 330, middle: { x: 214, y: 162 }, zoom: 1.2, words: { x: 452, y: 108, big: 30, small: 16 }, sleep: { x: 1, y: 32, hush: 21, call: 21 } };
+const PHONE = { width: 360, height: 435, middle: { x: 180, y: 216 }, zoom: 1, words: { x: 8, y: 38, big: 26, small: 14.5 }, sleep: { x: 8, y: 28, hush: 15, call: 20 } };
 // The stage is full of invisible cells. The cell under the mouse gives the numbers --x (its column) and --y (its row).
 const COLUMNS = 30, ROWS = 11;
 const CELL = { width: COMPUTER.width / COLUMNS, height: COMPUTER.height / ROWS };
@@ -29,12 +30,20 @@ function drawStage(year, starCount) {
     .replace(/stroke="(#\w+)"/g, (_, color) => `class="h${HAIR_COLORS.indexOf(color)}"`)
     .replace('id="me"', 'class="me"').replaceAll('"', "'").replaceAll('\n', '');
   // A screen reader reads only the words of the sleeping creature, and not all states at once.
-  const say = (state, isSilent) => `<text class='say ${state}'${isSilent ? ' aria-hidden=true' : ''}>`
-    + `<tspan class=big>${LIVE_WORDS[state][0]}</tspan><tspan class=small x=0 dy=26>${LIVE_WORDS[state][1]}</tspan></text>`;
+  const say = (state) => {
+    const [bigLine, ...smallLines] = LIVE_WORDS[state];
+    return `<text class='say ${state}' aria-hidden=true><tspan class=big>${bigLine}</tspan>`
+      + `${smallLines.map((line) => `<tspan class=small x=0 dy=26>${line}</tspan>`).join('')}</text>`;
+  };
+  // On a computer both parts stand in one line at the top. So the call is on the first screen of a laptop too.
+  const sleep = (state, newLine = '') => {
+    const [quietWords, call] = LIVE_WORDS[state];
+    return `<text class='say sleeps ${state}'><tspan class=hush>${quietWords}</tspan> <tspan class=call${newLine}>${call}</tspan></text>`;
+  };
   const snore = `<g class=snore aria-hidden=true>${'<text class=z>z</text>'.repeat(3)}</g>`;
   const cells = `<g class=cells>${`<g>${'<rect/>'.repeat(COLUMNS)}</g>`.repeat(ROWS)}</g>`;
   return `<div class=no>${LIVE_WORDS.noStyle}</div><svg class=st width=0 height=0><g class=all>${body}${snore}`
-    + `${say('sleep')}${say('sleepOnPhone')}${say('awake', true)}${say('face', true)}${cells}</g></svg>`;
+    + `${sleep('sleep')}${sleep('sleepOnPhone', ' x=0 dy=26')}${say('awake')}${say('face')}${cells}</g></svg>`;
 }
 
 // A diagram has its own boxes and arrows. These rules hide them and make place for the stage.
@@ -75,19 +84,20 @@ const SLEEP_RULES = `
 .me{--left-x:-152;--left-y:46;--left-turn:0deg;--right-x:152;--right-y:46;--right-turn:0deg}
 .me,.me g,.shine{transition:transform .5s cubic-bezier(.4,0,.2,1) 2.5s}
 .me .hair,.me .column,.me .shine,.me .left-hand,.me .right-hand{opacity:0;transition:opacity .5s 2.6s,transform .5s 2.5s}
-.me{animation:float 3.8s cubic-bezier(.37,0,.63,1) infinite alternate}
+.me{animation:breathe 3.8s cubic-bezier(.37,0,.63,1) ${timesUntilRest(3.8)} alternate}
+@keyframes breathe{from{translate:0 2px}to{translate:0 -6px}}
 @keyframes float{from{translate:0 2px}to{translate:0 -6px}}`;
 
 // Awake: the head, the eyes and the hands turn to the mouse. --mx and --my tell how far the mouse is from the middle of the head.
 const AWAKE_RULES = `
 .st:hover .me{--open:1;--yaw:calc(.74*atan(var(--mx)/240));--tip:calc(.7*atan(var(--my)/240))}
 .st:hover .me{--look-x:calc(11*sin(atan(var(--mx)/130)));--look-y:calc(10*sin(atan(var(--my)/90)))}
-.st:hover .me{--left-x:clamp(-184,var(--mx) + 40,-146);--right-x:clamp(146,var(--mx) - 40,184)}
+.st:hover .me{--left-x:clamp(-165,var(--mx) + 40,-146);--right-x:clamp(146,var(--mx) - 40,165)}
 .st:hover .me{--left-y:clamp(-72,46 + var(--my)*.6,72);--right-y:var(--left-y)}
 .st:hover .me,.st:hover .me g,.st:hover .shine{transition:transform .3s cubic-bezier(.2,.8,.3,1),opacity .25s}
-.st:hover .look{transition-duration:.12s;animation:wink 4.7s 1s infinite}
+.st:hover .look{transition-duration:.12s;animation:wink 4.7s 1s ${timesUntilRest(4.7)}}
 .st:hover .hair,.st:hover .column,.st:hover .shine,.st:hover .left-hand,.st:hover .right-hand{opacity:1}
-.st:hover .me{animation:jump .5s cubic-bezier(.3,1.5,.5,1),float 3.8s .5s cubic-bezier(.37,0,.63,1) infinite alternate}
+.st:hover .me{animation:jump .5s cubic-bezier(.3,1.5,.5,1),float 3.8s .5s cubic-bezier(.37,0,.63,1) ${timesUntilRest(3.8)} alternate}
 .st:active .me{--stretch:.84}
 @keyframes jump{from{translate:0 14px}40%{translate:0 -16px}to{translate:0 2px}}
 @keyframes wink{0%,93.5%,98%,100%{scale:1 1}95%,96.5%{scale:1 .08}}`;
@@ -96,21 +106,24 @@ const AWAKE_RULES = `
 const WORD_RULES = `
 .say,.z{font-family:${FONT};stroke:none!important;text-anchor:start!important}
 .say{fill:var(--fgColor-muted)!important;opacity:0;transition:opacity .3s 2.5s}
-.say .big{font-weight:700;fill:var(--fgColor-default)!important}
+.say .big,.call{font-weight:700;fill:var(--fgColor-default)!important}
 .sleepOnPhone{display:none}
-.sleep,.sleepOnPhone,.snore{opacity:1;transition:opacity .4s 3s}
+.sleeps,.snore{opacity:1;transition:opacity .4s 3s}
 .st:hover .say{transition:opacity .15s}
-.st:hover .sleep,.st:hover .sleepOnPhone,.st:hover .snore{opacity:0;transition:none}
+.st:hover .sleeps,.st:hover .snore{opacity:0;transition:none}
 .st:hover .awake{opacity:1}
-.z{font-weight:700;fill:${bodyColor('eye')}!important;opacity:0;animation:snore 4.2s infinite}
+.st:hover .face{display:none}
+.z{font-weight:700;fill:${bodyColor('eye')}!important;opacity:0;animation:snore 4.2s ${timesUntilRest(4.2)}}
+.st:hover .z{animation:none}
 .z:nth-child(2){animation-delay:1.4s}
 .z:nth-child(3){animation-delay:2.8s}
 @keyframes snore{0%{opacity:0;translate:0 0}25%{opacity:.75}100%{opacity:0;translate:34px -72px}}`;
 
 // Everything that depends on the size: the corner of the diagram, the place of the head and of the words, and the cells over the face.
-function layoutRules({ width, height, middle, zoom, words }) {
+function layoutRules({ width, height, middle, zoom, words, sleep }) {
   const cellWidth = width / COLUMNS, cellHeight = height / ROWS;
   const middleColumn = (middle.x / cellWidth - 0.5).toFixed(2), middleRow = (middle.y / cellHeight - 0.5).toFixed(2);
+  // Two rules together pick the cells from one edge of the face to the other.
   const between = (center, half, size) => `:nth-child(n+${Math.ceil((center - half) / size) + 1}):nth-child(-n+${Math.floor((center + half) / size)})`;
   const onFace = `.st:has(.cells g${between(middle.y, 92 * zoom, cellHeight)} rect${between(middle.x, 114 * zoom, cellWidth)}:hover)`;
   return [
@@ -121,21 +134,26 @@ function layoutRules({ width, height, middle, zoom, words }) {
     `.st{--my:calc((var(--y,${middleRow}) - ${middleRow})*${(cellHeight / zoom).toFixed(2)})}`,
     `.cells{transform:scale(${width / COMPUTER.width},${height / COMPUTER.height})}`,
     `.say{transform:translate(${words.x}px,${words.y}px)}.say .big{font-size:${words.big}px}.say .small{font-size:${words.small}px}`,
+    `.sleeps{transform:translate(${sleep.x}px,${sleep.y}px);font-size:${sleep.hush}px}.call{font-size:${sleep.call}px}`,
     `.z{transform:translate(${middle.x + 92 * zoom}px,${middle.y - 26 * zoom}px);font-size:${22 * zoom}px}`,
     placeRule({ middle, zoom }).replace('#me', '.me'),
-    `${onFace} .me{--smile:1}${onFace} .awake{opacity:0}${onFace} .face{opacity:1}`,
+    // "display" changes at once. So two texts never stand on top of each other, also when a finger jumps to the face.
+    `${onFace} .me{--smile:1}${onFace} .awake{display:none}${onFace} .face{display:inline;opacity:1}`,
   ].join('');
 }
 
+// Some phones say that they can hover, so the size of the pointer counts too. "not" makes the second rule the exact opposite.
+const HAS_MOUSE = 'all and (hover:hover) and (pointer:fine)';
+
 const SPECIAL_RULES = [
-  `@media(hover:hover){${layoutRules(COMPUTER)}}`,
-  `@media(hover:none){${layoutRules(PHONE)}.sleep{display:none}.sleepOnPhone{display:inline}}`,
+  `@media ${HAS_MOUSE}{${layoutRules(COMPUTER)}}`,
+  `@media not ${HAS_MOUSE}{${layoutRules(PHONE)}.sleep{display:none}.sleepOnPhone{display:inline}}`,
   // In a small window GitHub's buttons cover the words. So only one line stays, bigger and between the buttons.
-  `@media(hover:hover) and (max-width:600px){.awake .small,.face .small,.sleep .big{display:none}.say{transform:translate(480px,122px)}.say .big{font-size:36px}
-.sleep{transform:translate(446px,96px)}.sleep .small{font-size:24px;font-weight:700;fill:var(--fgColor-default)!important}}`,
+  `@media ${HAS_MOUSE} and (max-width:600px){.awake .small,.face .small,.hush{display:none}.say .big{font-size:36px}.call{font-size:32px}}`,
+  `@media ${HAS_MOUSE} and (max-width:420px){.say{transform:translate(1px,34px)}}`,
   // GitHub never changes the height of the frame again. If the window grows later, everything gets smaller and stays in view.
   // tan(atan2(a, b)) is a / b without the unit. The frame is 330 px high, or 39 % of its width when it is small.
-  '@media(hover:hover){.all{transform:scale(min(1,tan(atan2(100vh,min(39.01vw,330px)))))}}',
+  `@media ${HAS_MOUSE}{.all{transform:scale(min(1,tan(atan2(100vh,min(39.01vw,330px)))))}}`,
   '@media(forced-colors:active){.say,.say .big{fill:CanvasText!important}}',
   '@media(prefers-reduced-motion:reduce){.me,.look,.z{animation:none!important}.me,.me g,.shine,.say{transition:none!important}}',
 ];
