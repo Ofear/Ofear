@@ -84,12 +84,12 @@ The one looking at you is **Yomi**. It is made of my last year on GitHub, one sq
 <summary><b>How can a picture see me?</b></summary>
 <br>
 
-This page has no JavaScript, no server and no tracking. Everybody gets the same picture. Your own browser picks what to show, and nothing leaves your screen.
+This page has no JavaScript, no server and no tracking. Everybody gets the same files. Your own browser picks what to show, and nothing is sent to me.
 
 | It knows | How |
 | --- | --- |
-| your language | SVG has a `systemLanguage` rule since 2001. Almost nobody uses it. |
-| dark or light mode | The `prefers-color-scheme` rule works inside a picture too. |
+| all your languages | SVG has a `systemLanguage` rule since 2001. Very few people use it. |
+| dark or light mode | The `prefers-color-scheme` rule works inside a picture too, and it follows your GitHub theme. |
 | your browser | Each browser knows a CSS rule that the others do not know. |
 | your computer | Windows, Mac and Linux have different fonts. If a font is missing, a very wide space pushes the wrong word out of the picture. |
 | your click | The second picture waits inside a `<details>` block. |

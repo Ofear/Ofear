@@ -40,13 +40,26 @@ export const GREETINGS = [
 ];
 export const FALLBACK_GREETING = GREETINGS.at(-1);
 
-// Firefox compares full codes such as "pt-BR", so each language lists its common countries too.
+// A browser can say "pt-BR" and not "pt", so each language lists its common countries too.
 const COUNTRIES = {
-  he: 'IL', ar: 'SA EG AE IL JO LB MA', fa: 'IR', es: 'ES MX AR CO CL PE US 419', pt: 'BR PT', fr: 'FR CA BE CH', de: 'DE AT CH', it: 'IT CH', nl: 'NL BE',
-  sv: 'SE FI', da: 'DK', nb: 'NO', nn: 'NO', fi: 'FI', pl: 'PL', cs: 'CZ', sk: 'SK', hu: 'HU', ro: 'RO MD', bg: 'BG', ru: 'RU', uk: 'UA', sr: 'RS', hr: 'HR', sl: 'SI',
-  el: 'GR', tr: 'TR', hi: 'IN', th: 'TH', vi: 'VN', id: 'ID', ko: 'KR', ja: 'JP', zh: 'CN TW HK SG', en: 'US GB CA AU IN IE NZ ZA IL',
+  ar: 'SA EG AE IL JO LB MA', es: 'ES MX AR CO CL PE US 419', pt: 'BR PT', fr: 'FR CA BE CH', de: 'DE AT CH', it: 'IT CH', nl: 'NL BE',
+  sv: 'SE FI', ro: 'RO MD', zh: 'CN TW HK SG', en: 'US GB CA AU IN IE NZ ZA IL', bn: 'BD IN',
 };
-export const languageCodes = (codes) => codes.split(',').flatMap((code) => [code, ...(COUNTRIES[code] ?? '').split(' ').filter(Boolean).map((country) => `${code}-${country}`)]).join(',');
+export function languageCodes(codes) {
+  return codes.split(',').flatMap((code) => {
+    const countries = COUNTRIES[code]?.split(' ') ?? [new Intl.Locale(code).maximize().region];
+    return [code, ...countries.map((country) => `${code}-${country}`)];
+  }).join(',');
+}
+
+const MORE_LANGUAGES = 'ca eu gl et lv lt is ga cy mk sq bs be ka hy az kk uz mn ur bn ta te mr gu kn ml pa ne si km lo my sw am af ms fil yi eo'.split(' ');
+
+// Every language with its own name, English last. The browser shows all the languages that the visitor reads.
+export const LANGUAGES = [
+  ...GREETINGS.slice(0, -1).map(({ codes, name }) => ({ codes, name })),
+  ...MORE_LANGUAGES.map((code) => ({ codes: code, name: new Intl.DisplayNames([code], { type: 'language' }).of(code) })),
+  { codes: FALLBACK_GREETING.codes, name: FALLBACK_GREETING.name },
+];
 
 // The story after the greeting. Every number in it comes from the real year, and every line must stay true for any year.
 export function storyLines({ owner, dayCount, greenDayCount, starCount }) {

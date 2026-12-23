@@ -5,11 +5,11 @@ import { AWAKE, EYES_WAKE, LEAVE, RETURN, STILL_POSE, WORDS, wakeFilm } from './
 import { drawFlight } from './flight.mjs';
 import { hairStyle } from './hair.mjs';
 import { drawLiving, holdPose, livingStyle, moveByFilm } from './living.mjs';
-import { senseStyle, wordsByRule, wordsBySystem } from './senses.mjs';
+import { senseStyle, wordsByLanguage, wordsByRule, wordsBySystem } from './senses.mjs';
 import { squaresOf } from './squares.mjs';
 import { STAGES, homeOf } from './stage.mjs';
 import { drawLines, short, textTag } from './text.mjs';
-import { FALLBACK_GREETING, GREETINGS, languageCodes, storyLines } from './words.mjs';
+import { FALLBACK_GREETING, GREETINGS, LANGUAGES, languageCodes, storyLines } from './words.mjs';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -63,7 +63,7 @@ function drawGreetings({ text, hello, see, facts }) {
     return `<g${languages}>`
       + textTag('hello', text.x, hello.y, { size: hello.size, weight: 700, more }, greeting.hello)
       + textTag('see soft', text.x, see.y, { size: see.size, more }, greeting.see)
-      + textTag('fact0 green', facts.valueX, facts.y, { size: facts.size, weight: 600 }, greeting.name) + '</g>';
+      + textTag('fact0 green', facts.valueX, facts.y, { size: facts.size, weight: 600 }, wordsByRule({ safari: greeting.name })) + '</g>';
   };
   // The browser shows the first group whose language the visitor reads.
   return `<switch>${GREETINGS.map((greeting) => one(greeting, ` systemLanguage="${languageCodes(greeting.codes)}"`)).join('\n')}${one(FALLBACK_GREETING, '')}</switch>`;
@@ -80,7 +80,7 @@ function machineRow(device) {
 function drawFacts({ facts, device }) {
   const { labelX, valueX, y, step, size } = facts;
   const rows = [
-    ['language', []],
+    ['languages', [`<tspan class="not-safari">${wordsByLanguage(LANGUAGES.map(({ codes, name }) => ({ codes: languageCodes(codes), word: name })))}</tspan>`]],
     ['screen', [wordsByRule({ dark: 'dark mode. Good taste.', light: 'light mode. So bright.' })]],
     machineRow(device),
     ['browser', [wordsByRule({ chrome: 'Chrome, or its cousin', firefox: 'Firefox. Respect.', safari: 'Safari, or its cousin' })]],

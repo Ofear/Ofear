@@ -8,7 +8,7 @@ const readFont = (name) => readFileSync(new URL(`../assets/${name}.woff2`, impor
 const BROWSER_STYLE = `.dark,.firefox,.safari,.apple-touch{display:none}
 @media (prefers-color-scheme:dark){.dark{display:inline}.light{display:none}}
 @supports (-moz-orient:inline){.firefox{display:inline}.chrome{display:none}}
-@supports (background:-webkit-named-image(i)) or (font:-apple-system-body){.safari{display:inline}.chrome{display:none}}
+@supports (background:-webkit-named-image(i)) or (font:-apple-system-body){.safari{display:inline}.chrome,.not-safari{display:none}}
 @supports (-webkit-touch-callout:none){.apple-touch{display:inline}.not-apple-touch{display:none}}`;
 
 // The fonts of a computer tell its system. A space has no ink, so spaces work as gates before a word.
@@ -31,6 +31,10 @@ ${systems.map(([system]) => `.if-${system}{font-family:open-${system},wide-space
 }
 
 export const senseStyle = () => `${BROWSER_STYLE}\n${systemStyle()}`;
+
+// Chrome and Firefox know all languages of the visitor, so they can show several words here.
+// Safari tells only one language and shows all words of such a line, so it gets a line of its own.
+export const wordsByLanguage = (words) => words.map(({ codes, word }) => `<tspan systemLanguage="${codes}">${word}  </tspan>`).join('');
 
 const gate = (rule) => `<tspan class="${rule}"> </tspan>`;
 
