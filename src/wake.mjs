@@ -3,6 +3,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { MINI_NAMES, drawMini } from './draw-minis.mjs';
+import { drawPlay } from './draw-play.mjs';
 import { drawTouch } from './draw-touch.mjs';
 import { drawWake } from './draw-wake.mjs';
 import { STAGES, TOUCH_STAGES } from './stage.mjs';
@@ -14,6 +15,7 @@ export function drawAll(story) {
   return Object.fromEntries([
     ...Object.keys(STAGES).flatMap((shape) => withStill(shape, (still) => drawWake({ ...story, shape, still }))),
     ...Object.keys(TOUCH_STAGES).flatMap((shape) => withStill(`touch-${shape}`, (still) => drawTouch({ ...story, shape, still }))),
+    ['play.svg', drawPlay(story)],
     ...MINI_NAMES.flatMap((name) => withStill(name, (still) => drawMini(name, { still }))),
   ]);
 }

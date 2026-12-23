@@ -2,17 +2,16 @@ name: Wake up
 
 on:
   schedule:
-    - cron: '23 1 * * *' # every night
+    - cron: '23 1 * * *' # once a day
   watch:
     types: [started] # somebody gave a star: grow one hair
   push:
     branches: [main]
-    paths: ['src/**', 'assets/**', 'test/**', '.github/workflows/wake.yml']
+    paths: ['src/**', 'assets/*.woff2', 'test/**', '.github/workflows/wake.yml']
   workflow_dispatch:
 
 permissions:
   contents: write # to save the pictures
-  actions: write # to keep the nightly job on
 
 concurrency:
   group: wake
@@ -25,21 +24,27 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: npm test
       - run: node src/wake.mjs "$GITHUB_REPOSITORY_OWNER" pictures
-      # The pictures have their own branch with one commit, so the project stays small.
+
+      # The pictures live on their own branch with one commit, so the project stays small.
       - name: Save the pictures
-        working-directory: pictures
         run: |
-          git init --quiet --initial-branch=pictures
-          git add .
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --quiet --message="Yomi on $(date --utc +%F)"
-          git -c http.extraheader="authorization: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 --wrap=0)" push --quiet --force "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" pictures
-      # GitHub stops nightly jobs after 60 days with no work in the project. This turns the job on again.
-      - name: Stay awake
-        run: gh workflow enable wake.yml --repo "$GITHUB_REPOSITORY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --quiet --orphan pictures
+          mv pictures/*.svg .
+          git add ./*.svg
+          git commit --quiet --message="Yomi on $(date --utc +%F)"
+          git push --quiet --force origin pictures
+
+      # Only for people who copied this project: the README must show their pictures and not mine.
+      - name: Use my own pictures in the README
+        if: github.repository != 'Ofear/Ofear'
+        run: |
+          git switch --quiet "$GITHUB_REF_NAME"
+          sed --in-place "s#githubusercontent.com/Ofear/Ofear/#githubusercontent.com/$GITHUB_REPOSITORY/#g" README.md
+          git diff --quiet || (git commit --quiet --all --message='Use my own pictures' && git push --quiet)

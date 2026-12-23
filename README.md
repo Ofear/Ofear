@@ -1,11 +1,14 @@
+<a href="https://raw.githubusercontent.com/Ofear/Ofear/pictures/play.svg">
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (max-width: 767px) and (pointer: coarse)" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/phone-still.svg">
-  <source media="(prefers-reduced-motion: reduce) and (max-width: 767px)" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/narrow-still.svg">
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/wide-still.svg">
-  <source media="(max-width: 767px) and (pointer: coarse)" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/phone.svg">
-  <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/narrow.svg">
-  <img width="846" alt="My contribution graph wakes up. Two squares blink, the others fly after them, and together they become a small creature. It looks at you and says hello in your language." src="https://raw.githubusercontent.com/Ofear/Ofear/pictures/wide.svg">
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 640px) and (pointer: coarse)" type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/phone-still.svg">
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 640px), (prefers-reduced-motion: reduce) and (min-width: 768px) and (max-width: 930px)" type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/narrow-still.svg">
+  <source media="(prefers-reduced-motion: reduce)" type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/wide-still.svg">
+  <source media="(max-width: 640px) and (pointer: coarse)" type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/phone.svg">
+  <source media="(max-width: 640px), (min-width: 768px) and (max-width: 930px)" type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/narrow.svg">
+  <source type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/wide.svg">
+  <img width="846" alt="My contribution graph wakes up. Two green squares blink and jump out. The other squares fly after them and build a small creature. It looks at you, waves, and says hello in your language." src="https://raw.githubusercontent.com/Ofear/Ofear/main/assets/app/hello.png">
 </picture>
+</a>
 
 **I'm Ofir Hadad, and I give computers senses.**<br>
 AI agents team lead and full-stack engineer · 15+ years · [ofirhadad.com](https://www.ofirhadad.com)
@@ -13,22 +16,26 @@ AI agents team lead and full-stack engineer · 15+ years · [ofirhadad.com](http
 The one looking at you is **Yomi**. It is made of my last year on GitHub, one square for each day.<br>
 *Yomi* means "daily" in Hebrew and "reading" in Japanese. It is made of my days, and it reads you.
 
+**[Open it big](https://raw.githubusercontent.com/Ofear/Ofear/pictures/play.svg)** and move your mouse. It follows you.
+
 <details>
-<summary><b>Touch it.</b> Click here.</summary>
+<summary><b>Or touch it.</b> Click here.</summary>
 <br>
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (max-width: 767px)" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/touch-phone-still.svg">
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/touch-wide-still.svg">
-  <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/touch-phone.svg">
-  <img width="846" alt="The creature feels your click. It jumps, laughs, and comes close to see who you are." src="https://raw.githubusercontent.com/Ofear/Ofear/pictures/touch-wide.svg">
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 640px), (prefers-reduced-motion: reduce) and (min-width: 768px) and (max-width: 930px)" type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/touch-phone-still.svg">
+  <source media="(prefers-reduced-motion: reduce)" type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/touch-wide-still.svg">
+  <source media="(max-width: 640px), (min-width: 768px) and (max-width: 930px)" type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/touch-phone.svg">
+  <source type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/touch-wide.svg">
+  <img width="846" alt="The creature feels your click. It jumps, laughs, and comes close to see who you are." src="https://raw.githubusercontent.com/Ofear/Ofear/main/assets/app/touch.png">
 </picture>
 </details>
 
 ### Other things I gave senses to
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/see-still.svg">
-  <img align="left" width="116" alt="" src="https://raw.githubusercontent.com/Ofear/Ofear/pictures/see.svg">
+  <source media="(prefers-reduced-motion: reduce)" type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/see-still.svg">
+  <source type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/see.svg">
+  <img align="left" width="116" alt="" src="https://raw.githubusercontent.com/Ofear/Ofear/main/assets/app/sense-see.png">
 </picture>
 
 **See**<br>
@@ -38,8 +45,9 @@ The one looking at you is **Yomi**. It is made of my last year on GitHub, one sq
 <br clear="left">
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/hear-still.svg">
-  <img align="left" width="116" alt="" src="https://raw.githubusercontent.com/Ofear/Ofear/pictures/hear.svg">
+  <source media="(prefers-reduced-motion: reduce)" type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/hear-still.svg">
+  <source type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/hear.svg">
+  <img align="left" width="116" alt="" src="https://raw.githubusercontent.com/Ofear/Ofear/main/assets/app/sense-hear.png">
 </picture>
 
 **Hear**<br>
@@ -48,8 +56,9 @@ The one looking at you is **Yomi**. It is made of my last year on GitHub, one sq
 <br clear="left">
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/speak-still.svg">
-  <img align="left" width="116" alt="" src="https://raw.githubusercontent.com/Ofear/Ofear/pictures/speak.svg">
+  <source media="(prefers-reduced-motion: reduce)" type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/speak-still.svg">
+  <source type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/speak.svg">
+  <img align="left" width="116" alt="" src="https://raw.githubusercontent.com/Ofear/Ofear/main/assets/app/sense-speak.png">
 </picture>
 
 **Speak**<br>
@@ -59,8 +68,9 @@ The one looking at you is **Yomi**. It is made of my last year on GitHub, one sq
 <br clear="left">
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/touch-still.svg">
-  <img align="left" width="116" alt="" src="https://raw.githubusercontent.com/Ofear/Ofear/pictures/touch.svg">
+  <source media="(prefers-reduced-motion: reduce)" type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/touch-still.svg">
+  <source type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/touch.svg">
+  <img align="left" width="116" alt="" src="https://raw.githubusercontent.com/Ofear/Ofear/main/assets/app/sense-touch.png">
 </picture>
 
 **Touch**<br>
@@ -70,8 +80,9 @@ The one looking at you is **Yomi**. It is made of my last year on GitHub, one sq
 <br clear="left">
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/think-still.svg">
-  <img align="left" width="116" alt="" src="https://raw.githubusercontent.com/Ofear/Ofear/pictures/think.svg">
+  <source media="(prefers-reduced-motion: reduce)" type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/think-still.svg">
+  <source type="image/svg+xml" srcset="https://raw.githubusercontent.com/Ofear/Ofear/pictures/think.svg">
+  <img align="left" width="116" alt="" src="https://raw.githubusercontent.com/Ofear/Ofear/main/assets/app/sense-think.png">
 </picture>
 
 **Think**<br>
@@ -93,8 +104,9 @@ This page has no JavaScript, no server and no tracking. Everybody gets the same 
 | your browser | Each browser knows a CSS rule that the others do not know. |
 | your computer | Windows, Mac and Linux have different fonts. If a font is missing, a very wide space pushes the wrong word out of the picture. |
 | your click | The second picture waits inside a `<details>` block. |
+| your mouse | The big picture is full of invisible fields. CSS knows which field is under the mouse. |
 
-The squares are real. A small script reads my contribution graph every night and draws Yomi again. More green days give it bigger eyes, and each star gives it one hair.
+The squares are real. Once a day a small script reads my contribution graph and draws Yomi again. The green days become the eyes and the hands, and each star is one hair.
 
 </details>
 

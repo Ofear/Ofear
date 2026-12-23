@@ -54,7 +54,7 @@ test('one star is one hair, and no name of a person is in the picture', () => {
 });
 
 test('each picture is safe and works alone', () => {
-  assert.equal(allPictures.length, 20);
+  assert.equal(allPictures.length, 21);
   for (const [name, svg] of allPictures) {
     assert.doesNotMatch(svg, /<script|onload=|javascript:|<foreignObject/i, name);
     const addresses = [...svg.matchAll(/(?:https?:)?\/\/[^\s"')]+/g)].map(([address]) => address);

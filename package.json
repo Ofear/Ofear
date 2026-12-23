@@ -4,9 +4,11 @@
   "description": "A GitHub contribution graph that wakes up, becomes a creature, and looks back at you",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=24.2" },
+  "engines": {
+    "node": ">=24.2"
+  },
   "scripts": {
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
     "wake": "node src/wake.mjs"
   }
 }
