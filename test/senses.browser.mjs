@@ -89,6 +89,17 @@ async function movesToEnd(page) {
   });
 }
 
+// Runs in the browser. It starts to count when the mouse leaves. A slow computer cannot change the result.
+function countUntilTheHeadIsGone() {
+  const column = document.querySelector('.column');
+  window.secondsAwake = new Promise((done) => {
+    document.querySelector('.st').addEventListener('mouseleave', ({ timeStamp }) => {
+      const look = (now) => (Number(getComputedStyle(column).opacity) < 0.9 ? done((now - timeStamp) / 1000) : requestAnimationFrame(look));
+      requestAnimationFrame(look);
+    }, { once: true });
+  });
+}
+
 // Runs in the browser. The state of the live Yomi.
 function liveState() {
   const styleOf = (part) => getComputedStyle(part);
@@ -177,7 +188,7 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, la
     const asleep = { says: 'sleep', headIsVisible: false, hairIsVisible: false, snores: true, eyesAreOpen: false, smiles: false };
     const awake = { says: 'awake', headIsVisible: true, hairIsVisible: true, snores: false, eyesAreOpen: true, smiles: false };
     assert.deepEqual((await look()).mood, asleep);
-    await page.waitForFunction(() => [...document.querySelectorAll('.z')].some((z) => Number(getComputedStyle(z).opacity) > 0.5), null, { timeout: 4000 });
+    await page.waitForFunction(() => [...document.querySelectorAll('.z')].some((z) => Number(getComputedStyle(z).opacity) > 0.5), null, { timeout: 20_000 });
     assert.deepEqual((await page.evaluate(visibleWords)).filter((word) => word !== 'z').toSorted(), LIVE_WORDS.sleep.toSorted());
     assert.deepEqual((await look(800, 160)).mood, awake);
     assert.deepEqual((await page.evaluate(visibleWords)).toSorted(), LIVE_WORDS.awake.toSorted());
@@ -188,9 +199,9 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, la
     assert.ok((await look()).headHeight < face.headHeight * 0.92, 'a press makes the head flat');
     await page.mouse.up();
     await look(800, 160);
+    await page.evaluate(countUntilTheHeadIsGone);
     await page.mouse.move(980, 480);
-    await page.waitForTimeout(1000);
-    assert.deepEqual((await page.evaluate(liveState)).mood, awake, 'it waits a moment before it falls asleep');
+    assert.ok(await page.evaluate(() => window.secondsAwake) > 2, 'it waits a moment before it falls asleep');
     assert.deepEqual((await look()).mood, asleep);
 
     // A finger jumps: it is away for a moment, and then it is at another place. The old words must be gone at once.
@@ -243,6 +254,8 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, la
   });
 }
 
-describe(`browsers on ${process.platform}`, { concurrency: true }, () => {
-  for (const visitor of browsers) describe(visitor.name, () => testBrowser(visitor));
+// In Chrome on Windows many pages at once wait for each other when they look for fonts. So there the tests of a browser go one by one.
+const atTheSameTime = process.platform !== 'win32';
+describe(`browsers on ${process.platform}`, { concurrency: true, timeout: 300_000 }, () => {
+  for (const visitor of browsers) describe(visitor.name, { concurrency: atTheSameTime }, () => testBrowser(visitor));
 });
