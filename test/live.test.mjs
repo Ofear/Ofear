@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { MOST_HAIRS_HERE, MOST_LETTERS, drawLive } from '../src/draw-live.mjs';
+import { COMPUTER, MOST_HAIRS_HERE, MOST_LETTERS, PHONE, drawLive } from '../src/draw-live.mjs';
 import { putLiveYomi } from '../src/readme.mjs';
+import { STAGES } from '../src/stage.mjs';
 import { LIVE_WORDS } from '../src/words.mjs';
 import { busyYear, days, quietYear, story, withYear } from './story.mjs';
 
@@ -33,7 +34,7 @@ test('every cell has a place and a rule for the mouse', () => {
 });
 
 test('the corner of the diagram, the stage and the cells belong together, on a computer and on a phone', () => {
-  for (const [device, width, height] of [['all', 846, 330], ['not all', 360, 435]]) {
+  for (const [device, width, height] of [['all', 846, 330], ['not all', 360, 450]]) {
     const rules = themeCSS.split(`@media ${device} and (hover:hover) and (pointer:fine){`)[1];
     assert.ok(rules.startsWith(`.corner{transform:translate(${width - 1}px,${height - 1}px)!important}`), device);
     for (const part of ['.m foreignObject', '.st']) assert.ok(rules.includes(`${part}{width:${width}px;height:${height}px}`), `${device} ${part}`);
@@ -91,10 +92,22 @@ test('the live Yomi keeps its helpers: a slow network, a fast mouse, small and g
   assert.equal(config.layout, 'dagre', 'the big engine is too late on a slow network');
   assert.match(themeCSS, /\.plate\{[^}]*skewX\(/, 'with one "matrix" thin lines fly out of the head');
   assert.match(themeCSS, /and \(max-width:600px\)\{\.awake \.small,\.face \.small,\.hush\{display:none\}/, 'buttons cover the words in a small window');
-  assert.match(themeCSS, /and \(max-width:420px\)\{\.say\{transform:/, 'buttons cover the words in a very small window');
+  assert.match(themeCSS, /and \(max-width:420px\)\{\.awake,\.face\{transform:/, 'buttons cover the words in a very small window');
   assert.match(themeCSS, /\.all\{transform:scale\(min\(1,/, 'the robot is cut when the window grows');
   assert.match(themeCSS, /\.call\{font-weight:700;fill:var\(--fgColor-default\)!important\}/, 'black words in dark mode');
   assert.match(themeCSS, /\.z\{font-weight:700;fill:/, 'the snoring has the color of the eyes');
   assert.match(themeCSS, /@media\(forced-colors:active\)\{[^@]*fill:CanvasText!important/, 'white words on white');
   assert.match(themeCSS, /@media not all [^{]*\{.*\.sleep\{display:none\}\.sleepOnPhone\{display:inline\}\}/, 'a phone has no mouse');
+});
+
+test('the live Yomi has the right places', () => {
+  assert.ok(COMPUTER.sleep.y < 50, 'the call must stand at the top, or a laptop does not show it');
+  assert.equal(COMPUTER.middle.x, STAGES.wide.middle.x, 'the film and the live Yomi stand in one line');
+  const [, farthest] = /--right-x:clamp\(146,var\(--mx\) - 40,(\d+)\)/.exec(themeCSS);
+  assert.ok(Number(farthest) + 15 <= PHONE.width / 2, 'the edge of a phone cuts the hand');
+});
+
+test('asleep and awake the body floats with two names: one name would stay at rest after the first two minutes', () => {
+  assert.match(themeCSS, /\.me\{animation:breathe /);
+  assert.match(themeCSS, /:hover \.me\{animation:jump [^}]*,float /);
 });

@@ -13,8 +13,9 @@ import { LIVE_WORDS } from './words.mjs';
 export const MOST_LETTERS = 50_000; // GitHub does not draw a longer diagram.
 export const MOST_HAIRS_HERE = 100;
 
-const COMPUTER = { width: 846, height: 330, middle: { x: 214, y: 162 }, zoom: 1.2, words: { x: 452, y: 108, big: 30, small: 16 }, sleep: { x: 1, y: 32, hush: 21, call: 21 } };
-const PHONE = { width: 360, height: 435, middle: { x: 180, y: 216 }, zoom: 1, words: { x: 8, y: 38, big: 26, small: 14.5 }, sleep: { x: 8, y: 28, hush: 15, call: 20 } };
+export const COMPUTER = { width: 846, height: 330, middle: { x: 214, y: 162 }, zoom: 1.2, words: { x: 452, y: 108, big: 30, small: 16 }, sleep: { x: 1, y: 32, hush: 21, call: 21 } };
+// On a phone there is room between the words and the head for a lot of hair.
+export const PHONE = { width: 360, height: 450, middle: { x: 180, y: 231 }, zoom: 1, words: { x: 8, y: 38, big: 26, small: 14.5 }, sleep: { x: 8, y: 28, hush: 15, call: 18 } };
 // The stage is full of invisible cells. The cell under the mouse gives the numbers --x (its column) and --y (its row).
 const COLUMNS = 30, ROWS = 11;
 const CELL = { width: COMPUTER.width / COLUMNS, height: COMPUTER.height / ROWS };
@@ -85,10 +86,10 @@ const SLEEP_RULES = `
 .me,.me g,.shine{transition:transform .5s cubic-bezier(.4,0,.2,1) 2.5s}
 .me .hair,.me .column,.me .shine,.me .left-hand,.me .right-hand{opacity:0;transition:opacity .5s 2.6s,transform .5s 2.5s}
 .me{animation:breathe 3.8s cubic-bezier(.37,0,.63,1) ${timesUntilRest(3.8)} alternate}
-@keyframes breathe{from{translate:0 2px}to{translate:0 -6px}}
-@keyframes float{from{translate:0 2px}to{translate:0 -6px}}`;
+@keyframes breathe{from{translate:0 2px}to{translate:0 -6px}}`;
 
 // Awake: the head, the eyes and the hands turn to the mouse. --mx and --my tell how far the mouse is from the middle of the head.
+// "float" is the same move as "breathe". A new name starts the move again, also when "breathe" already rests.
 const AWAKE_RULES = `
 .st:hover .me{--open:1;--yaw:calc(.74*atan(var(--mx)/240));--tip:calc(.7*atan(var(--my)/240))}
 .st:hover .me{--look-x:calc(11*sin(atan(var(--mx)/130)));--look-y:calc(10*sin(atan(var(--my)/90)))}
@@ -100,6 +101,7 @@ const AWAKE_RULES = `
 .st:hover .me{animation:jump .5s cubic-bezier(.3,1.5,.5,1),float 3.8s .5s cubic-bezier(.37,0,.63,1) ${timesUntilRest(3.8)} alternate}
 .st:active .me{--stretch:.84}
 @keyframes jump{from{translate:0 14px}40%{translate:0 -16px}to{translate:0 2px}}
+@keyframes float{from{translate:0 2px}to{translate:0 -6px}}
 @keyframes wink{0%,93.5%,98%,100%{scale:1 1}95%,96.5%{scale:1 .08}}`;
 
 // While the mouse is here, the words change at once. After it left, the last words stay until the creature sleeps again.
@@ -150,7 +152,8 @@ const SPECIAL_RULES = [
   `@media not ${HAS_MOUSE}{${layoutRules(PHONE)}.sleep{display:none}.sleepOnPhone{display:inline}}`,
   // In a small window GitHub's buttons cover the words. So only one line stays, bigger and between the buttons.
   `@media ${HAS_MOUSE} and (max-width:600px){.awake .small,.face .small,.hush{display:none}.say .big{font-size:36px}.call{font-size:32px}}`,
-  `@media ${HAS_MOUSE} and (max-width:420px){.say{transform:translate(1px,34px)}}`,
+  // In a very small window there is room for the words only under the head.
+  `@media ${HAS_MOUSE} and (max-width:420px){.awake,.face{transform:translate(1px,322px)}}`,
   // GitHub never changes the height of the frame again. If the window grows later, everything gets smaller and stays in view.
   // tan(atan2(a, b)) is a / b without the unit. The frame is 330 px high, or 39 % of its width when it is small.
   `@media ${HAS_MOUSE}{.all{transform:scale(min(1,tan(atan2(100vh,min(39.01vw,330px)))))}}`,

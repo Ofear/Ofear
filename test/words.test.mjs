@@ -19,9 +19,10 @@ test('every layout has its own size and all of its words', () => {
   }
 });
 
-test('one contribution is not "1 contributions"', () => {
+test('one contribution is not "1 contributions", and a big number has a comma', () => {
   const { year } = withYear(story.year.days);
   assert.match(drawWake({ ...story, year: { ...year, total: 1 } }), />1 contribution in the last year</);
+  assert.match(drawWake({ ...story, year: { ...year, total: 12345 } }), />12,345 contributions in the last year</);
 });
 
 test('the big picture has words for a mouse, for a finger and for a press', () => {
