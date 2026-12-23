@@ -37,7 +37,8 @@ test('the corner of the diagram, the stage and the cells belong together, on a c
   for (const [device, width, height] of [['all', 846, 330], ['not all', 360, 456]]) {
     const rules = themeCSS.split(`@media ${device} and (hover:hover) and (pointer:fine){`)[1];
     assert.ok(rules.startsWith(`.corner{transform:translate(${width - 1}px,${height - 1}px)!important}`), device);
-    for (const part of ['.m foreignObject', '.st']) assert.ok(rules.includes(`${part}{width:${width}px;height:${height}px}`), `${device} ${part}`);
+    assert.ok(rules.includes(`.m foreignObject,.m div:has(.st){width:${width}px!important;height:${height}px}`), `${device}: no part of Yomi is outside of the frame`);
+    assert.ok(rules.includes(`.st{width:${width}px;height:${height}px}`), device);
     assert.ok(rules.includes(`.cells{transform:scale(${width / 846},${height / 330})}`), device);
   }
 });

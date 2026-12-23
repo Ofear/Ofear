@@ -52,7 +52,7 @@ const DIAGRAM_RULES = `
 .edgePaths,.edgeLabels,.label-container,.no,.corner div{display:none!important}
 .node,.node .label{transform:translate(0,0)!important}
 .node foreignObject{overflow:visible}
-.m div:has(.st){display:block!important;width:1px!important;height:1px;line-height:0}
+.m div:has(.st){display:block!important;line-height:0}
 .st{display:block;overflow:visible;cursor:default}`;
 
 // GitHub colors every shape in a diagram. These rules are stronger, because they are !important.
@@ -131,7 +131,8 @@ function layoutRules({ width, height, middle, zoom, words, sleep }) {
   const onFace = `.st:has(.cells g${between(middle.y, 92 * zoom, cellHeight)} rect${between(middle.x, 114 * zoom, cellWidth)}:hover)`;
   return [
     `.corner{transform:translate(${width - 1}px,${height - 1}px)!important}`,
-    `.m foreignObject{width:${width}px;height:${height}px}`,
+    // The frame and the box around the stage have the real size too. So no part of Yomi is outside of them, where a browser may skip it.
+    `.m foreignObject,.m div:has(.st){width:${width}px!important;height:${height}px}`,
     `.st{width:${width}px;height:${height}px}`,
     `.st{--mx:calc((var(--x,${middleColumn}) - ${middleColumn})*${(cellWidth / zoom).toFixed(2)})}`,
     `.st{--my:calc((var(--y,${middleRow}) - ${middleRow})*${(cellHeight / zoom).toFixed(2)})}`,
