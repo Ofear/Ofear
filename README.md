@@ -116,7 +116,7 @@ The squares are real. Once a day a small script reads my contribution graph and 
 
 1. Press **Use this template** and give the new repository the same name as your user name.
 2. Open **Actions** and run **Wake up**.
-3. Change this text, and keep the first picture.
+3. Change this text, and keep the first picture. The lines that Yomi says are in `src/words.mjs`.
 
 Yomi will be made of your days, and it will use your name.
 
