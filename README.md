@@ -42,7 +42,7 @@ Everybody gets the same files. Your own browser picks what to show, and nothing 
 | --- | --- |
 | your computer | Windows, Mac and Linux have different fonts. If a font is missing, a very wide space pushes the wrong word out of the picture. |
 | your browser | Firefox and Safari each know a CSS rule that the others do not know. No rule? Then it is Chromium. |
-| dark or light mode | The `prefers-color-scheme` rule works inside a picture too, and it follows your GitHub theme. Only Safari hides it, so there Yomi brings its own dark screen. |
+| dark or light mode | The `prefers-color-scheme` rule works inside a picture too, and it follows your GitHub theme. Only Safari sometimes says "light" on a dark screen, so there Yomi brings its own dark screen. |
 | your languages | SVG has had a `systemLanguage` rule since 2001. Safari tells only your first language. |
 | your mouse | The sleeping Yomi is a Mermaid diagram, like the flowcharts in other READMEs. A diagram can bring its own CSS, and CSS feels the mouse. |
 

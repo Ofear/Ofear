@@ -50,7 +50,8 @@ export function drawFacts({ facts, device, width }) {
   const rows = [
     machineRow(device),
     [browser.label, [wordsByRule({ chrome: browser.chrome, firefox: browser.firefox, safari: browser.safari })]],
-    [screen.label, [wordsByRule({ 'dark not-safari': screen.dark, 'light not-safari': screen.light, safari: screen.safari })]],
+    // If Safari says "dark" to a picture, it is true. If it says "light", nobody knows.
+    [screen.label, [wordsByRule({ dark: screen.dark, 'light not-safari': screen.light, 'light safari': screen.safari })]],
     [languages.label, []],
     [scripts.label, [scripts.none]],
     [server.label, [server.none]],

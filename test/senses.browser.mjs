@@ -23,7 +23,7 @@ const browsers = [
   },
   {
     name: 'webkit', engine: webkit, launch: {}, page: { locale: 'fr-FR' }, browserWords: FACTS.browser.safari,
-    screenWords: { dark: FACTS.screen.safari, light: FACTS.screen.safari }, languages: ['français'],
+    screenWords: { dark: FACTS.screen.dark, light: FACTS.screen.safari }, languages: ['français'],
   },
 ];
 

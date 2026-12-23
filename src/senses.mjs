@@ -9,9 +9,9 @@ export const IN_SAFARI = '@supports (background:-webkit-named-image(i)) or (font
 
 // Firefox and Safari each know a CSS rule that the others do not know. No rule? Then it is Chromium.
 const BROWSER_STYLE = `.dark,.firefox,.safari,.apple-touch{display:none}
-@media (prefers-color-scheme:dark){.dark{display:inline}.light{display:none}}
 @supports (-moz-orient:inline){.firefox{display:inline}.chrome{display:none}}
 ${IN_SAFARI}{.safari{display:inline}.chrome,.not-safari{display:none}}
+@media (prefers-color-scheme:dark){.dark{display:inline}.light{display:none}}
 @supports (-webkit-touch-callout:none){.apple-touch{display:inline}.not-apple-touch{display:none}}`;
 
 // The fonts of a computer tell its system. A space has no ink, so spaces work as gates before a word.
