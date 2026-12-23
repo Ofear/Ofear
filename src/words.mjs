@@ -52,10 +52,10 @@ export function storyLines({ dayCount, greenDayCount, starCount }) {
     ? ['I have no hair yet.', 'One star on GitHub', 'grows one hair.']
     : [`${count(starCount, 'star')}, ${count(starCount, 'hair')}.`, 'Give me a star and', 'I grow one more.'];
   return [
-    { from: 18.6, to: 21.8, lines: ['I am made of', `Ofir’s last ${dayCount} days.`] },
-    { from: 22.1, to: 25.2, lines: [`The ${greenDayCount} green days are`, 'my eyes and my hands.'] },
-    { from: 25.5, to: 28.4, lines: ['He gives', 'computers senses.'] },
-    { from: 28.7, to: 31.9, lines: hair },
-    { from: 32.2, to: 35.4, lines: ['Now scroll down.', 'He built more like me.'] },
+    ['I am made of', `Ofir’s last ${dayCount} days.`],
+    [`The ${greenDayCount} green days are`, 'my eyes and my hands.'],
+    ['He gives', 'computers senses.'],
+    hair,
+    ['Now scroll down.', 'He built more like me.'],
   ];
 }

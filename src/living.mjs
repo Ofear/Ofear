@@ -8,7 +8,7 @@ const EASING = {
   hold: 'linear', soft: 'cubic-bezier(.45,0,.2,1)', snap: 'cubic-bezier(.3,1.5,.5,1)',
   wave: 'cubic-bezier(.37,0,.63,1)', in: 'ease-in', out: 'ease-out',
 };
-const CORNER = 1.6;
+const CORNER = 3;
 
 const handTrack = (side, column) => hands[side].map((key) => [key[0], key[column], 'soft']);
 const moving = {
@@ -47,7 +47,7 @@ ${still ? stillRules() : filmRules()}
 transform:translate(${middle.x}px,calc(1px*(${middle.y} + ${zoom}*var(--float)))) scale(calc(${zoom}*(2 - var(--stretch))),calc(${zoom}*var(--stretch)))}
 .column{--C:cos(var(--f) + var(--yaw));--S:sin(var(--f) + var(--yaw))}
 .plate{transform:matrix(calc(var(--C) + var(--g)*var(--S)),calc((var(--S) - var(--g)*var(--C))*var(--sp)),calc(var(--i)*var(--S)),calc(var(--cp) - var(--i)*var(--C)*var(--sp)),calc(var(--j)*var(--S)),calc(-1*var(--j)*var(--C)*var(--sp)))}
-.look{transform:translate(calc(1px*var(--look-x)),calc(1px*var(--look-y)))}
+.look{transform:translate(calc(1px*var(--look-x)),calc(1px*var(--look-y))) scale(calc(1.14 - .14*var(--blink)),1)}
 .lid{transform:matrix(1,0,0,calc(var(--open)*var(--blink)*(1 - var(--smile)*var(--l))),0,calc(-1*var(--open)*var(--blink)*var(--smile)*(${EYE_TOP}*var(--l) + 5)))}
 .left-hand{transform:translate(calc(1px*var(--left-x)*(.55 + .45*var(--cy))),calc(1px*var(--left-y))) rotate(var(--left-turn))}
 .right-hand{transform:translate(calc(1px*var(--right-x)*(.55 + .45*var(--cy))),calc(1px*var(--right-y))) rotate(var(--right-turn))}`;
@@ -106,7 +106,7 @@ export function drawLiving(squares, people) {
   return `<g id="me" stroke-width="${CORNER}" stroke-linejoin="round">
 ${drawHair(people, pick('head').map(({ place }) => place))}
 ${drawHead(pick('head'))}
-<path style="${turnedPatch(patchOnHead(-19, -25, 1.02), 0.65)}" fill="var(--shine)" d="M-40 5Q-6-9 38-3Q-4-5-34 11Q-39 11-40 5z"/>
+<path class="shine" style="${turnedPatch(patchOnHead(-19, -25, 1.02), 0.65)}" fill="var(--shine)" d="M-40 5Q-6-9 38-3Q-4-5-34 11Q-39 11-40 5z"/>
 ${drawEye(face, -1)}
 ${drawEye(face, 1)}
 ${drawHand(hand, -1)}${drawHand(hand, 1)}

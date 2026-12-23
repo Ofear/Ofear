@@ -96,8 +96,17 @@ function headPlaces(count) {
   return [...plates.values()].flatMap((list) => buildPlate(list[0].column, list[0].s * GRID.sideAngle, list)).sort((a, b) => a.distance - b.distance);
 }
 
+// The two eyes start from two bright days that are far from each other in the graph.
+export function pickEyeDays(days) {
+  const [first, ...others] = days.filter((day) => day.count > 0).sort((a, b) => b.count - a.count);
+  if (others.length === 0) return first ? [first] : [];
+  const second = others.find((day) => Math.abs(day.week - first.week) >= 8) ?? others[0];
+  return [first, second].sort((a, b) => a.week - b.week);
+}
+
 export function buildBody(days) {
-  const greenDays = days.filter((day) => day.count > 0).sort((a, b) => b.count - a.count);
+  const eyeDays = pickEyeDays(days);
+  const greenDays = [...eyeDays, ...days.filter((day) => day.count > 0 && !eyeDays.includes(day)).sort((a, b) => b.count - a.count)];
   const quietDays = days.filter((day) => day.count === 0);
   const special = [...eyePlaces(), ...handPlaces(), ...cheekPlaces()].slice(0, greenDays.length);
   const rest = [...greenDays.slice(special.length), ...quietDays];

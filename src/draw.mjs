@@ -1,18 +1,13 @@
 // Draws one SVG picture: the graph, the flying squares, the living body and the words.
-import { FILM_SECONDS } from './acting.mjs';
-import { cornerAt, flightMoments, scatter, squaresAt } from './flight.mjs';
+import { pickEyeDays } from './body.mjs';
+import { keysOfSquare, matrixOf, scatter } from './flight.mjs';
 import { drawLiving, livingStyle } from './living.mjs';
 import { STAGES, homeOf } from './stage.mjs';
 import { styleOf, systemWords } from './look.mjs';
-import { escapeXml, listOf, short } from './text.mjs';
+import { escapeXml, percent, short } from './text.mjs';
 import { FALLBACK_GREETING, GREETINGS, languageCodes, storyLines } from './words.mjs';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-function animate(attribute, moments, values) {
-  const times = moments.map((second) => short(second / FILM_SECONDS, 5)).join(';');
-  return `<animate attributeName="${attribute}" dur="${FILM_SECONDS}s" repeatCount="indefinite" keyTimes="${times}" values="${values.join(';')}"/>`;
-}
 
 // The front of the head is dark glass. The rest gets light from the top left.
 function headColor({ s, t }, index) {
@@ -29,46 +24,37 @@ function bodyColor(day, place, index) {
 
 // Adds to every square where it lives in the graph, how it flies, and its two colors.
 function prepareSquares(body, days, stage) {
-  const brightest = days.reduce((best, day) => (day.count > best.count ? day : best));
-  const first = homeOf(brightest, stage);
-  const squares = body.map(({ day, place }, index) => {
+  const eyeDays = pickEyeDays(days);
+  const brightest = eyeDays.reduce((best, day) => (day.count > best.count ? day : best), eyeDays[0]);
+  const eyeHomes = eyeDays.map((day) => homeOf(day, stage));
+  return body.map(({ day, place }, index) => {
     const home = homeOf(day, stage);
-    const distance = Math.hypot(home.x - first.x, home.y - first.y) / stage.width;
+    // The squares near the two eyes leave first.
+    const distance = Math.min(1, ...eyeHomes.map((eye) => Math.hypot(home.x - eye.x, home.y - eye.y) / (stage.width / 2)));
     const angle = scatter(index) * Math.PI * 2, force = 20 + scatter(index + 500) * 70;
     return {
       place, home,
-      delay: Math.min(1, distance) * 0.8 + scatter(index + 900) * 0.2,
+      isEyeStart: eyeDays.includes(day) && place.part === 'eye', wakesFirst: day === brightest,
+      delay: distance * 0.8 + scatter(index + 900) * 0.2,
       spin: ((50 + scatter(index + 300) * 130) * Math.PI) / 180,
       push: { x: Math.cos(angle) * force, y: Math.sin(angle) * force * 0.7 },
       colors: [`c${day.level}`, bodyColor(day, place, index)],
     };
   });
-  return { squares, first };
 }
 
-function squarePath(shapes, corner) {
-  let lastX = 0, lastY = 0;
-  return shapes.map(([x, y, ...halves]) => {
-    // The round line around the square makes it bigger, so the square itself is drawn smaller.
-    const [right, down] = [halves.slice(0, 2), halves.slice(2)].map((half) => {
-      const length = Math.hypot(...half);
-      return half.map((value) => (length > corner / 2 ? value * (1 - corner / 2 / length) : 0));
-    });
-    const startX = Number((x - right[0] - down[0]).toFixed(1)), startY = Number((y - right[1] - down[1]).toFixed(1));
-    const step = listOf([startX - lastX, startY - lastY]);
-    [lastX, lastY] = [startX, startY];
-    return `m${step}l${listOf([...right, ...down, -right[0], -right[1]].map((value) => value * 2))}z`;
-  }).join('');
-}
+const colorName = ({ colors: [from, to], isEyeStart }) => `${from}-${to}${isEyeStart ? '-early' : ''}`;
 
 function drawFlight(squares, stage) {
-  const groups = Map.groupBy(squares, ({ colors }) => colors.join('-'));
-  const corners = flightMoments.map((second) => cornerAt(second, stage));
-  const paths = [...groups].map(([name, list]) => {
-    const values = flightMoments.map((second, i) => squarePath(squaresAt(list, second, stage), corners[i]));
-    return `<path class="${name}" d="${values[0]}">${animate('d', flightMoments, values)}</path>`;
+  const rules = squares.map((square, i) => {
+    const steps = keysOfSquare(square, stage).map(([second, shape]) => {
+      const [a, b, c, d, x, y] = matrixOf(shape);
+      return `${percent(second)}{transform:matrix(${[a, b, c, d].map((value) => short(value, 2)).join(',')},${short(x)},${short(y)})}`;
+    });
+    return `@keyframes s${i}{${steps.join('')}}`;
   });
-  return `<g class="flying" stroke-linejoin="round" stroke-width="${short(corners[0], 2)}">${animate('stroke-width', flightMoments, corners.map((corner) => short(corner, 2)))}${paths.join('\n')}</g>`;
+  const rects = squares.map((square, i) => `<rect x="-5.5" y="-5.5" width="11" height="11" rx="1.8" transform="translate(${short(square.home.x)} ${short(square.home.y)})" style="animation-name:s${i},${colorName(square)}"/>`);
+  return { css: rules.join('\n'), svg: `<g class="flying">${rects.join('\n')}</g>` };
 }
 
 function drawCard(year, stage) {
@@ -120,26 +106,27 @@ function drawFacts(stage) {
   ].join('')).join('\n');
 }
 
-const drawStories = ({ text, story }, stories) => stories.map(({ lines }, i) => lines.map((line, row) => textTag(
+const drawStories = ({ text, story }, stories) => stories.map((lines, i) => lines.map((line, row) => textTag(
   `story${i}`, text.x, story.y + row * story.step, { size: story.size, weight: 600, more: `text-anchor="${text.anchor}"` }, escapeXml(line),
 )).join('')).join('\n');
 
 export function drawPicture({ year, body, people = [], shape = 'wide', still = false }) {
   const stage = STAGES[shape];
-  const { squares, first } = prepareSquares(body, year.days, stage);
+  const squares = prepareSquares(body, year.days, stage);
+  const flight = still ? { css: '', svg: '' } : drawFlight(squares, stage);
   const stories = storyLines({ dayCount: year.days.length, greenDayCount: year.days.filter(({ count }) => count > 0).length, starCount: people.length });
-  const colorPairs = [...new Set(squares.map(({ colors }) => colors.join('-')))].map((pair) => pair.split('-'));
+  const colorChanges = [...new Map(squares.map((square) => [colorName(square), square])).entries()];
   const { middle, width, height } = stage;
   const shadow = `<ellipse class="shadow" cx="${middle.x}" cy="${short(middle.y + 126 * stage.zoom)}" rx="84" ry="8" fill="var(--shade)"/>`;
   const film = still ? `${shadow}\n${drawLiving(squares, people)}` : `${drawCard(year, stage)}
 ${shadow}
-${drawFlight(squares, stage)}
-<g class="living">${drawLiving(squares, people)}</g>
-<rect class="ping" x="${first.x - 5.5}" y="${first.y - 5.5}" width="11" height="11" rx="3" fill="none" stroke="var(--eye)" stroke-width="1.5"/>`;
+${flight.svg}
+<g class="living">${drawLiving(squares, people)}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img">
 <title>${year.total} contributions wake up, become a small creature, and look back at you</title>
-<style><![CDATA[${styleOf({ colorPairs, stories, still })}
-${livingStyle(stage, still)}]]></style>
+<style><![CDATA[${styleOf({ colorChanges, still })}
+${livingStyle(stage, still)}
+${flight.css}]]></style>
 <radialGradient id="glow"><stop stop-color="var(--glow)" stop-opacity=".34"/><stop offset=".55" stop-color="var(--glow)" stop-opacity=".1"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient>
 ${film}
 ${drawGreetings(stage)}

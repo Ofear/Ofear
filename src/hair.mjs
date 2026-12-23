@@ -1,6 +1,7 @@
 // One star on GitHub grows one hair. Every person gets their own color.
+import { AWAKE } from './acting.mjs';
 import { scatter } from './flight.mjs';
-import { short } from './text.mjs';
+import { percent, short } from './text.mjs';
 
 const COLORS = ['#e85aad', '#f85149', '#f0883e', '#e3b341', '#3fb950', '#2bb3c0', '#4493f8', '#7d8cff', '#ab7df8', '#ff6f91'];
 const MOST_HAIRS = 300;
@@ -35,5 +36,5 @@ export function drawHair(people, headPlaces) {
   return `<g class="hair" fill="none" stroke-width="2.6" stroke-linecap="round">${groups.join('')}</g>`;
 }
 
-export const hairStyle = (playForever, percent) => `@keyframes hair{0%,${percent(5.2)}{transform:scale(1,0)}${percent(5.45)}{transform:scale(1,1.35)}${percent(5.65)}{transform:scale(1,.85)}${percent(5.85)},${percent(35.6)}{transform:none}${percent(36.2)},100%{transform:scale(1,0)}}
+export const hairStyle = (playForever) => `@keyframes hair{0%,${percent(AWAKE.from + 0.84)}{transform:scale(1,0)}${percent(AWAKE.from + 1.09)}{transform:scale(1,1.35)}${percent(AWAKE.from + 1.29)}{transform:scale(1,.85)}${percent(AWAKE.from + 1.49)},${percent(AWAKE.to - 0.8)}{transform:none}${percent(AWAKE.to - 0.2)},100%{transform:scale(1,0)}}
 .hair{transform-origin:0 -80px;${playForever('hair')}}`;
