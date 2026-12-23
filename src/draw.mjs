@@ -3,7 +3,7 @@ import { FILM_SECONDS } from './acting.mjs';
 import { cornerAt, flightMoments, scatter, squaresAt } from './flight.mjs';
 import { drawLiving, livingStyle } from './living.mjs';
 import { STAGES, homeOf } from './stage.mjs';
-import { styleOf } from './look.mjs';
+import { styleOf, systemWords } from './look.mjs';
 import { escapeXml, listOf, short } from './text.mjs';
 import { FALLBACK_GREETING, GREETINGS, languageCodes, storyLines } from './words.mjs';
 
@@ -105,17 +105,19 @@ function drawFacts(stage) {
   const { labelX, valueX, y, step, size } = stage.facts;
   const pick = (options) => Object.entries(options).map(([name, words]) => `<tspan class="${name}">${words}</tspan>`).join('');
   const machine = stage === STAGES.phone
-    ? ['phone', pick({ iphone: 'iPhone', android: 'Android, I think' })]
-    : ['computer', pick({ win: 'Windows', mac: 'Mac', lin: 'Linux. One of us.', other: 'a mystery' })];
+    ? ['phone', [pick({ iphone: 'iPhone', android: 'Android, I think' })]]
+    : ['computer', systemWords({ windows: 'Windows', mac: 'Mac', linux: 'Linux. One of us.', other: 'a mystery' })];
   const rows = [
-    ['language', ''],
-    ['screen', pick({ dark: 'dark mode. Good taste.', light: 'light mode. So bright.' })],
+    ['language', []],
+    ['screen', [pick({ dark: 'dark mode. Good taste.', light: 'light mode. So bright.' })]],
     machine,
-    ['browser', pick({ chrome: 'Chrome, or its cousin', firefox: 'Firefox. Respect.', safari: 'Safari, or its cousin' })],
-    ['javascript', 'none. I am a picture.'],
+    ['browser', [pick({ chrome: 'Chrome, or its cousin', firefox: 'Firefox. Respect.', safari: 'Safari, or its cousin' })]],
+    ['javascript', ['none. I am a picture.']],
   ];
-  return rows.map(([label, value], i) => textTag(`fact${i} soft`, labelX, y + i * step, { size }, label)
-    + (value && textTag(`fact${i} green`, valueX, y + i * step, { size, weight: 600 }, value))).join('\n');
+  return rows.map(([label, values], i) => [
+    textTag(`fact${i} soft`, labelX, y + i * step, { size }, label),
+    ...values.map((value) => textTag(`fact${i} green gated`, valueX, y + i * step, { size, weight: 600, more: 'xml:space="preserve"' }, value)),
+  ].join('')).join('\n');
 }
 
 const drawStories = ({ text, story }, stories) => stories.map(({ lines }, i) => lines.map((line, row) => textTag(

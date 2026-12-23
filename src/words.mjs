@@ -33,7 +33,7 @@ export const GREETINGS = [
   { codes: 'id', hello: 'Halo.', see: 'Aku bisa melihatmu.', name: 'Indonesia' },
   { codes: 'ko', hello: '안녕하세요.', see: '당신이 보여요.', name: '한국어' },
   { codes: 'ja', hello: 'こんにちは。', see: '見えてるよ。', name: '日本語' },
-  { codes: 'zh', hello: '你好。', see: '我看得见你。', name: '中文' },
+  { codes: 'zh', hello: '你好。', see: '我看到你了。', name: '中文' },
   { codes: 'en', hello: 'Hello.', see: 'I can see you.', name: 'English' },
 ];
 export const FALLBACK_GREETING = GREETINGS.at(-1);

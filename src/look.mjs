@@ -4,7 +4,7 @@ import { AWAKE, FILM_SECONDS, LEAVE, RETURN } from './acting.mjs';
 import { hairStyle } from './hair.mjs';
 import { percent } from './text.mjs';
 
-const EMPTY_FONT = readFileSync(new URL('../assets/empty.woff2', import.meta.url)).toString('base64');
+const readFont = (name) => readFileSync(new URL(`../assets/${name}.woff2`, import.meta.url)).toString('base64');
 const TEXT_FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif';
 
 const LIGHT = {
@@ -35,18 +35,31 @@ function changeColor([from, to]) {
 .${name}{${playForever(name)}}`;
 }
 
-// The fonts of a computer tell its system. A word in a missing font gets no size, so only one word is left.
+// The fonts of a computer tell its system. A space has no ink, so we use spaces as gates before each word.
+// A closed gate is a very wide space: it pushes the word out of the picture.
+const SYSTEM_FONTS = {
+  windows: ['Segoe UI', 'Segoe UI Semibold', 'Segoe UI Bold'],
+  mac: ['Helvetica Neue', 'HelveticaNeue', 'HelveticaNeue-Bold', 'Geneva'],
+  linux: ['Noto Sans', 'NotoSans-Regular', 'Ubuntu', 'Ubuntu Sans', 'Cantarell', 'Cantarell Regular', 'Adwaita Sans', 'DejaVu Sans', 'DejaVuSans', 'Liberation Sans', 'LiberationSans', 'FreeSans', 'Droid Sans'],
+};
+
 function senseComputer() {
-  const systems = {
-    win: ['Segoe UI Semibold', 'Segoe UI Bold', 'Segoe UI'],
-    mac: ['Helvetica Neue Bold', 'HelveticaNeue-Bold', 'Helvetica Neue', 'HelveticaNeue'],
-    lin: ['Noto Sans Bold', 'Ubuntu Bold', 'Cantarell Bold', 'DejaVu Sans Bold', 'Liberation Sans Bold', 'Adwaita Sans', 'Ubuntu Sans', 'Noto Sans', 'Ubuntu', 'DejaVu Sans', 'Liberation Sans'],
-  };
-  const font = (name, fonts, extra = '') => `@font-face{font-family:${name};src:${fonts.map((f) => `local("${f}")`).join(',')};font-weight:100 900${extra}}`;
-  return `${Object.entries(systems).map(([name, fonts]) => font(name, fonts) + font(`no-${name}`, fonts, ';size-adjust:0%')).join('\n')}
-@font-face{font-family:empty;src:url(data:font/woff2;base64,${EMPTY_FONT});font-weight:100 900}
-.win{font-family:win,no-mac,no-lin,empty}.mac{font-family:no-win,mac,no-lin,empty}.lin{font-family:no-win,no-mac,lin,empty}.other{font-family:no-win,no-mac,no-lin,sans-serif}`;
+  const font = (name, fonts, size) => `@font-face{font-family:${name};src:${fonts.map((f) => `local("${f}")`).join(',')};size-adjust:${size}}`;
+  const ownFont = (name) => `@font-face{font-family:${name};src:url(data:font/woff2;base64,${readFont(name)})}`;
+  return `${Object.entries(SYSTEM_FONTS).map(([system, fonts]) => font(`open-${system}`, fonts, '0%') + font(`shut-${system}`, fonts, '40000%')).join('\n')}
+${ownFont('wide-space')}
+${ownFont('no-space')}
+.gated{white-space:pre}
+${Object.keys(SYSTEM_FONTS).map((system) => `.if-${system}{font-family:open-${system},wide-space}.not-${system}{font-family:shut-${system},no-space}`).join('')}`;
 }
+
+const gate = (rule) => `<tspan class="${rule}"> </tspan>`;
+export const systemWords = (words) => [
+  gate('if-windows') + words.windows,
+  gate('not-windows') + gate('if-mac') + words.mac,
+  gate('not-windows') + gate('not-mac') + gate('if-linux') + words.linux,
+  gate('not-windows') + gate('not-mac') + gate('not-linux') + words.other,
+];
 
 // Each browser knows one CSS rule that the others do not know.
 const SENSE_BROWSER = `.dark,.firefox,.safari,.iphone{display:none}

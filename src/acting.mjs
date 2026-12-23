@@ -38,7 +38,7 @@ export const tracks = {
   lookY: [
     [0, 0, 'hold'], [10.1, 0, 'soft'], [10.4, -6, 'hold'], [11.1, -6, 'soft'], [11.3, -2, 'hold'], [11.9, -2, 'soft'], [12.1, 1, 'hold'], [12.7, 1, 'soft'],
     [12.9, 4, 'hold'], [13.6, 4, 'soft'], [13.8, 7, 'hold'], [14.4, 7, 'soft'], [14.7, 0, 'hold'], [21.7, 0, 'soft'], [22.1, 7, 'hold'], [24.5, 7, 'soft'],
-    [24.9, 0, 'hold'], [28.7, 0, 'soft'], [29, -9, 'hold'], [31.5, -9, 'soft'], [31.9, 8, 'hold'], [34.6, 8, 'soft'], [35.2, 2, 'hold'],
+    [24.9, 0, 'hold'], [28.7, 0, 'soft'], [29, -9, 'hold'], [31.5, -9, 'soft'], [31.9, 8, 'hold'], [34.6, 8, 'soft'], [35.2, 0, 'hold'],
   ],
   // 0 is closed, 1 is open, more than 1 is surprised.
   open: [
