@@ -30,5 +30,5 @@ test('the head turns to the mouse', () => {
 test('a press changes the face and the words, and needs no JavaScript', () => {
   assert.match(svg, /:root:active #me\{[^}]*--smile:1/);
   assert.match(svg, /:root:active \.pressed\{opacity:1\}:root:active \.calm\{opacity:0\}/);
-  assert.match(svg, />Hey! Nobody ever touched me before\.</);
+  assert.match(svg, /^<svg [^>]*tabindex="-1"/, 'without this an iPhone does not send the tap');
 });

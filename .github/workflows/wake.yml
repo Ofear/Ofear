@@ -20,6 +20,8 @@ jobs:
   wake:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # GitHub tells a person who gave a star when "their" job fails. They did nothing wrong, so then the job never fails.
+    continue-on-error: ${{ github.event_name == 'watch' }}
     env:
       GITHUB_TOKEN: ${{ github.token }}
     steps:
@@ -38,12 +40,12 @@ jobs:
             -e "s#githubusercontent.com/Ofear/Ofear/#githubusercontent.com/$GITHUB_REPOSITORY/#g" \
             -e "/Give it a hair/s#github.com/Ofear/Ofear#github.com/$GITHUB_REPOSITORY#" README.md
 
-      # The live Yomi stands inside the README. It changes only when the number of stars changes.
+      # The live Yomi stands inside the README. It changes only with new hair, a new month or new code.
       - name: Save the README if it changed
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git diff --quiet || (git commit --quiet --all --message='Yomi has new hair' && git push --quiet)
+          git diff --quiet || (git commit --quiet --all --message='Yomi has new days or new hair' && git push --quiet)
 
       # The pictures live on their own branch with one commit, so the project stays small.
       - name: Save the pictures

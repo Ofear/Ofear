@@ -6,8 +6,8 @@ const wide = {
   card: { x: 0.5, y: 30.5, width: 845, height: 158 }, hasLabels: true,
   text: { x: 452, anchor: 'start', width: 392 },
   hello: { y: 124, size: 54 }, see: { y: 164, size: 25 },
-  facts: { y: 204, step: 24.5, size: 16, labelX: 452, valueX: 556 },
-  story: { y: 172, step: 43, size: 32 },
+  facts: { y: 204, step: 24.5, size: 16, labelX: 452, valueX: 584 },
+  goodbye: { y: 172, step: 43, size: 32 },
 };
 
 // On a phone the words are at the top, so a visitor sees them before scrolling down.
@@ -17,8 +17,8 @@ const phone = {
   card: { x: 0.5, y: 30.5, width: 389, height: 226 }, hasLabels: false,
   text: { x: 195, anchor: 'middle', width: 380 },
   hello: { y: 52, size: 44 }, see: { y: 86, size: 22 },
-  facts: { y: 122, step: 24, size: 16, labelX: 54, valueX: 152 },
-  story: { y: 84, step: 40, size: 29 },
+  facts: { y: 122, step: 24, size: 16, labelX: 26, valueX: 157 },
+  goodbye: { y: 84, step: 40, size: 29 },
 };
 export const STAGES = { wide, phone, narrow: { ...phone, device: 'computer' } };
 

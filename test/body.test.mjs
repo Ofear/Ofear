@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { EYE_AND_HAND_COUNT, buildBody, pickEyeDays } from '../src/body.mjs';
+import { buildBody, pickEyeDays } from '../src/body.mjs';
 import { AWAKE, EYES_WAKE, FILM_SECONDS, LEAVE, POSE_AT_LANDING, POSE_AT_SLEEP, RETURN, WORDS, wakeFilm } from '../src/film-wake.mjs';
 import { busyYear, days, quietYear } from './story.mjs';
 
@@ -17,7 +17,7 @@ test('the brightest days are the eyes and the hands', () => {
   const body = buildBody(days);
   const inFaceAndHands = body.filter(({ place }) => place.part !== 'head').map(({ day }) => day.count);
   const inHead = body.filter(({ place }) => place.part === 'head').map(({ day }) => day.count);
-  assert.equal(inFaceAndHands.length, EYE_AND_HAND_COUNT);
+  assert.equal(inFaceAndHands.length, 2 * 26 + 2 * 8, 'an eye has 26 squares, and a hand has 8');
   assert.ok(Math.min(...inFaceAndHands) >= Math.max(...inHead));
 });
 
@@ -62,7 +62,8 @@ test('the creature looks at its words: to the right on a computer, and up on a p
 });
 
 test('only one group of words is on the stage at a time', () => {
-  const groups = [WORDS.hello, ...WORDS.stories];
-  for (const [i, [from]] of groups.entries()) if (i > 0) assert.ok(from >= groups[i - 1][1] + 0.29, `group ${i} comes too early`);
-  assert.ok(WORDS.stories.at(-1)[1] < AWAKE.to);
+  const { hello, see, facts, goodbye } = WORDS;
+  for (const [, to] of [hello, see, ...facts]) assert.ok(to + 0.3 <= goodbye[0], 'the goodbye comes too early');
+  assert.ok(facts.at(-1)[0] + 3 < facts.at(-1)[1], 'people need time to read the last fact');
+  assert.ok(goodbye[1] < AWAKE.to);
 });

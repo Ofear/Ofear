@@ -32,7 +32,7 @@ export function moveByFilm(film, clock) {
     const steps = keys.map(([second, value, move]) => `${clock.percent(second)}{--${name}:${short(value, 3)}${UNITS[name]};animation-timing-function:${EASING[move]}}`);
     return `@keyframes ${name}{${steps.join('')}100%{--${name}:${short(keys.at(-1)[1], 3)}${UNITS[name]}}}`;
   });
-  const animations = Object.keys(UNITS).map((name) => `${name} ${clock.seconds}s linear infinite`);
+  const animations = Object.keys(UNITS).map((name) => `${name} ${clock.often}`);
   return `${keyframes.join('\n')}\n#me{animation:${animations.join(',')}}`;
 }
 
@@ -44,21 +44,23 @@ export function holdPose({ lookX, lookY, left, right, ...pose }) {
   return `#me{${Object.entries(values).map(([name, value]) => `--${name}:${value}${UNITS[name]}`).join(';')}}`;
 }
 
-// The rules that turn all parts of the body. They read the numbers above, for example --yaw and --tip.
-export function bodyRules({ middle, zoom }) {
-  return `#me{--cy:cos(var(--yaw));--sy:sin(var(--yaw));--cp:cos(var(--tip));--sp:sin(-1*var(--tip));
-transform:translate(${middle.x}px,calc(1px*(${middle.y} + ${zoom}*var(--float)))) scale(calc(${zoom}*(2 - var(--stretch))),calc(${zoom}*var(--stretch)))}
-.column{--C:cos(var(--f) + var(--yaw));--S:sin(var(--f) + var(--yaw))}
-.plate{transform:matrix(\
+// Where the body stands, and how big it is.
+export const placeRule = ({ middle, zoom }) => `#me{transform:translate(${middle.x}px,calc(1px*(${middle.y} + ${zoom}*var(--float)))) \
+scale(calc(${zoom}*(2 - var(--stretch))),calc(${zoom}*var(--stretch)))}`;
+
+// How each part of the body turns. The rules read the numbers above, for example --yaw and --tip.
+// A plate of the head is flat. "matrix" moves its corners to the place where they are after the turn.
+export const PLATE_RULE = `.plate{transform:matrix(\
 calc(var(--C) + var(--g)*var(--S)),calc((var(--S) - var(--g)*var(--C))*var(--sp)),\
 calc(var(--i)*var(--S)),calc(var(--cp) - var(--i)*var(--C)*var(--sp)),\
-calc(var(--j)*var(--S)),calc(-1*var(--j)*var(--C)*var(--sp)))}
+calc(var(--j)*var(--S)),calc(-1*var(--j)*var(--C)*var(--sp)))}`;
+export const TURN_RULES = `#me{--cy:cos(var(--yaw));--sy:sin(var(--yaw));--cp:cos(var(--tip));--sp:sin(-1*var(--tip))}
+.column{--C:cos(var(--f) + var(--yaw));--S:sin(var(--f) + var(--yaw))}
 .look{transform:translate(calc(1px*var(--look-x)),calc(1px*var(--look-y))) scale(calc(1.14 - .14*var(--blink)),1)}
 .lid{transform:matrix(1,0,0,calc(var(--open)*var(--blink)*(1 - var(--smile)*var(--l))),\
 0,calc(-1*var(--open)*var(--blink)*var(--smile)*(${EYE_TOP}*var(--l) + 5)))}
 .left-hand{transform:translate(calc(1px*var(--left-x)*(.55 + .45*var(--cy))),calc(1px*var(--left-y))) rotate(var(--left-turn))}
 .right-hand{transform:translate(calc(1px*var(--right-x)*(.55 + .45*var(--cy))),calc(1px*var(--right-y))) rotate(var(--right-turn))}`;
-}
 
 // The browser can move a number smoothly only if it knows what kind of number it is.
 export function livingStyle(stage) {
@@ -67,7 +69,7 @@ export function livingStyle(stage) {
     ...Object.entries(UNITS).map(([name, unit]) => (unit === 'deg' ? property(name, 'angle', '0deg') : property(name, 'number', '0'))),
     ...['cy', 'sy', 'cp', 'sp', 'C', 'S'].map((name) => property(name, 'number', '0')),
   ];
-  return `${properties.join('\n')}\n${bodyRules(stage)}`;
+  return [...properties, placeRule(stage), TURN_RULES, PLATE_RULE].join('\n');
 }
 
 // A flat patch on the head, turned together with the head. "share" below 1 makes a reflection that moves less.

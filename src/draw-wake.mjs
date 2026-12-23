@@ -10,7 +10,7 @@ import { senseStyle } from './senses.mjs';
 import { squaresOf } from './squares.mjs';
 import { STAGES, homeOf } from './stage.mjs';
 import { drawLines, short } from './text.mjs';
-import { storyLines } from './words.mjs';
+import { GOODBYE } from './words.mjs';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -28,7 +28,7 @@ function filmStyle(squares, stage, clock) {
   const oneOfEachColor = [...new Map(squares.map((square) => [square.colorName, square])).values()];
   return `${moveByFilm(wakeFilm(stage), clock)}
 ${oneOfEachColor.map((square) => colorChange(square, clock)).join('\n')}
-.flying rect{animation:${clock.seconds}s linear infinite}
+.flying rect{animation:${clock.often}}
 ${showOnly('living', AWAKE)}
 ${hideOnly('flying', AWAKE)}
 ${opacity('card', [[0, 1], [LEAVE.from + 0.2, 1], [LEAVE.from + 1.1, 0], [RETURN.from + 1.4, 0], [RETURN.from + 2.4, 1]])}
@@ -43,7 +43,7 @@ ${hairStyle(clock, AWAKE)}
 ${appear('hello', ...WORDS.hello)}
 ${appear('see', ...WORDS.see)}
 ${WORDS.facts.map((time, i) => appear(`fact${i}`, ...time)).join('\n')}
-${WORDS.stories.map((time, i) => appear(`story${i}`, ...time)).join('\n')}`;
+${appear('goodbye', ...WORDS.goodbye)}`;
 }
 
 // The first Sunday of each month, as on GitHub. A name with no room before the next name is left out.
@@ -64,20 +64,18 @@ function drawLabels({ days }, stage) {
 
 function drawCard(year, stage) {
   const { x, y, width, height } = stage.card;
-  return `<g class="card"><text x="1" y="17" font-size="16">${year.total} contributions in the last year</text>
+  return `<g class="card"><text x="1" y="17" font-size="16">${year.total} contribution${year.total === 1 ? '' : 's'} in the last year</text>
 <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="6" fill="none" stroke="var(--line)"/>${stage.hasLabels ? drawLabels(year, stage) : ''}</g>`;
 }
 
-export function drawWake({ year, owner, starCount = 0, shape = 'wide', still = false }) {
+export function drawWake({ year, starCount = 0, shape = 'wide', still = false }) {
   const stage = STAGES[shape];
-  const { middle, width, height, zoom, device } = stage;
+  const { middle, width, height, zoom } = stage;
   const clock = clockOf(FILM_SECONDS);
   const squares = squaresOf(year.days, stage);
   const flight = still ? { style: '', svg: '' } : drawFlight(squares, stage, clock);
-  const greenDayCount = year.days.filter(({ count }) => count > 0).length;
-  const stories = storyLines({ dayCount: year.days.length, greenDayCount, device });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img">
-<title>${year.total} contributions wake up, become a small creature, and look back at you</title>
+<title>A year of contributions wakes up, becomes a small creature, and looks back at you</title>
 <style><![CDATA[${COLOR_STYLE}
 .fading{fill:url(#fade)}
 ${senseStyle()}
@@ -90,8 +88,8 @@ ${still ? '' : drawCard(year, stage)}
 ${flight.svg}
 <g class="living">${drawLiving(squares, starCount)}</g>
 ${drawGreetings(stage)}
-${drawFacts(stage, owner)}
-${still ? '' : stories.map((lines, i) => drawLines(`story${i}`, lines, stage.text, stage.story)).join('\n')}
+${drawFacts(stage)}
+${still ? '' : drawLines('goodbye', GOODBYE, stage.text, stage.goodbye)}
 </svg>
 `;
 }

@@ -20,7 +20,8 @@ const TEXT_FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helve
 
 const variables = (colors) => Object.entries(colors).map(([name, value]) => `--${name}:${value}`).join(';');
 
-export const COLOR_STYLE = `:root{${variables({ ...BODY, ...LIGHT })}}
+// "color-scheme" gives the picture a dark page when somebody opens it alone in dark mode.
+export const COLOR_STYLE = `:root{color-scheme:light dark;${variables({ ...BODY, ...LIGHT })}}
 @media (prefers-color-scheme:dark){:root{${variables(DARK)}}}
 text{font-family:${TEXT_FONT};fill:var(--text)}.soft{fill:var(--soft)}.green{fill:var(--green)}
 ${SQUARE_COLORS.map((color) => `.${color}{fill:var(--${color});stroke:var(--${color})}`).join('')}

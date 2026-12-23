@@ -17,6 +17,20 @@ test('each picture is safe and works alone', () => {
   }
 });
 
+test('each file has its own picture', () => {
+  const widthOf = (name) => /viewBox="0 -?\d+ (\d+)/.exec(pictures[name])[1];
+  assert.deepEqual(['wide', 'wide-still', 'phone', 'phone-still', 'narrow', 'narrow-still'].map((name) => widthOf(`${name}.svg`)), ['846', '846', '390', '390', '390', '390']);
+  assert.equal(new Set(Object.values(pictures)).size, allPictures.length, 'two files have the same picture');
+});
+
+test('the graph is the same as on GitHub: the months, and the place and the light of each day', () => {
+  const months = [...pictures['wide.svg'].matchAll(/font-size="12">(?!Mon|Wed|Fri)(\w{3})</g)].map(([, month]) => month);
+  assert.deepEqual(months, ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
+  const squares = [...pictures['wide.svg'].matchAll(/<rect x="-5\.5"[^>]*translate\(([\d.]+) ([\d.]+)\)" style="animation-name:s\d+,(c\d)/g)];
+  const wanted = days.map(({ week, weekday, level }) => `${51.5 + week * 15} ${65.5 + weekday * 15} c${level}`);
+  assert.deepEqual(squares.map(([, x, y, color]) => `${x} ${y} ${color}`).toSorted(), wanted.toSorted());
+});
+
 test('one star is one hair, up to 300', () => {
   const hairs = (starCount) => drawWake({ ...story, starCount }).split('<path stroke="#').length - 1;
   assert.deepEqual([0, 1, 7, 300, 900].map(hairs), [0, 1, 7, 300, 300]);
@@ -29,6 +43,15 @@ test('time in every animation goes forward, from 0% to 100%', () => {
       assert.deepEqual(times, times.toSorted((a, b) => a - b), `${name} ${animation}`);
       assert.equal(times[0], 0, `${name} ${animation}`);
       assert.ok(times.at(-1) <= 100, `${name} ${animation}`);
+    }
+  }
+});
+
+test('the pictures in the README rest after about two minutes, so an open page does not use the battery', () => {
+  for (const [name, svg] of allPictures.filter(([file]) => file !== 'play.svg')) {
+    assert.doesNotMatch(svg, /infinite/, name);
+    for (const [, seconds, times] of svg.matchAll(/([\d.]+)s linear (\d+) forwards/g)) {
+      assert.ok(seconds * times > 90 && seconds * times < 150, `${name} plays for ${seconds * times} seconds`);
     }
   }
 });

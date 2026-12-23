@@ -122,4 +122,3 @@ export function buildBody(days) {
     ...eyesAndHands.map((place, i) => ({ day: queue[i], place })),
   ];
 }
-export const EYE_AND_HAND_COUNT = eyePlaces().length + handPlaces().length;

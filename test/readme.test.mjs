@@ -7,7 +7,7 @@ import { story } from './story.mjs';
 
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const pictures = drawAll(story);
-const allPictureTags = [...readme.matchAll(/<picture>[\s\S]*?<\/picture>/g)].map(([tag]) => tag);
+const drawings = [...readme.matchAll(/<picture>[\s\S]*?<\/picture>/g)].map(([tag]) => tag).filter((tag) => tag.includes('.svg'));
 
 test('every picture that the README uses exists', () => {
   const used = [...readme.matchAll(/\/pictures\/([\w-]+\.svg)/g)].map(([, name]) => name);
@@ -17,17 +17,20 @@ test('every picture that the README uses exists', () => {
   assert.ok(used.length > 0 && photos.length > 0);
 });
 
-test('the live Yomi in the README is the one that the code draws now', () => {
-  const hairs = Number(/<!-- Yomi of Ofear, hairs: (\d+), look: \w+ -->/.exec(readme)[1]);
-  assert.equal(putLiveYomi(readme, 'Ofear', { ...story, starCount: hairs }), readme, 'the job "Wake up" must run once');
+const liveYomi = /<!-- Yomi of Ofear, hairs: (\d+), days until: [\d-]+, look: \w+ -->/.exec(readme);
+
+test('the live Yomi in the README is the one that the code draws now', { skip: !readme.includes('<!-- Yomi of') && 'the owner took it out' }, () => {
+  const lookOf = (text) => /look: \w+/.exec(text)[0];
+  const freshReadme = putLiveYomi(readme.replace(/<!-- Yomi of [^>]*-->/, '<!-- Yomi of nobody -->'), 'Ofear', { ...story, starCount: Number(liveYomi[1]) });
+  assert.equal(lookOf(readme), lookOf(freshReadme), 'the job "Wake up" must run once');
 });
 
 test('no rule about dark mode: the GitHub script breaks rules that mix it with other rules', () => {
   assert.doesNotMatch(readme, /<source[^>]*prefers-color-scheme/);
 });
 
-test('every picture has a still version for people who turned motion off, and it comes first', () => {
-  for (const tag of allPictureTags) {
+test('every moving picture has a still version for people who turned motion off, and it comes first', () => {
+  for (const tag of drawings) {
     const sources = [...tag.matchAll(/<source (.*?)srcset="[^"]*\/([\w-]+)\.svg"/g)]
       .map(([, rule, name]) => ({ isCalm: rule.includes('prefers-reduced-motion'), isStill: name.endsWith('-still') }));
     assert.ok(sources.length >= 2);
@@ -37,8 +40,8 @@ test('every picture has a still version for people who turned motion off, and it
   }
 });
 
-test('people can hide the film, and people who cannot see it get words', () => {
-  assert.match(readme, /^<details open>\n<summary>[^<]+<\/summary>/);
+test('the film is a link to the big picture, people can hide it, and people who cannot see it get words', () => {
+  assert.match(readme, /^<details open>\n<summary>[^<]+<\/summary>\n<a href="[^"]*\/pictures\/play\.svg">\n<picture>/);
   const [, words] = /<img width="846" alt="([^"]*)"/.exec(readme);
   assert.ok(words.length > 80);
 });

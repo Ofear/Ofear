@@ -2,15 +2,16 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MOST_HAIRS_HERE, MOST_LETTERS, drawLive } from '../src/draw-live.mjs';
 import { putLiveYomi } from '../src/readme.mjs';
-import { busyYear, quietYear, story, withYear } from './story.mjs';
+import { LIVE_WORDS } from '../src/words.mjs';
+import { busyYear, days, quietYear, story, withYear } from './story.mjs';
 
 const source = drawLive(story);
 const { themeCSS } = JSON.parse(/%%\{init: (.*)\}%%/.exec(source)[1]);
 const label = /A\["(.*)"\]:::m/.exec(source)[1];
 
 test('the diagram is never too long for GitHub', () => {
-  for (const days of [story.year.days, quietYear, busyYear]) {
-    for (const starCount of [0, 7, 100, 5000]) assert.ok(drawLive({ ...withYear(days), starCount }).length < MOST_LETTERS - 500);
+  for (const year of [story.year.days, quietYear, busyYear]) {
+    for (const starCount of [0, 7, 100, 5000]) assert.ok(drawLive({ ...withYear(year), starCount }).length < MOST_LETTERS - 500);
   }
 });
 
@@ -20,22 +21,51 @@ test('the diagram has no letters that GitHub takes out or reads as something els
   assert.equal(themeCSS.split('{').length, themeCSS.split('}').length);
 });
 
-test('every cell under the mouse has a rule', () => {
-  const columns = label.match(/<g>(<rect\/>)+<\/g>/)[0].split('<rect/>').length - 1, rows = label.match(/<g>(?:<rect\/>)+<\/g>/g).length;
-  assert.deepEqual([themeCSS.match(/\{--x:\d+\}/g).length, themeCSS.match(/\{--y:\d+\}/g).length], [columns, rows]);
+test('every cell has a place and a rule for the mouse', () => {
+  const rows = label.match(/<g>(?:<rect\/>)+<\/g>/g).length, columns = label.split('<rect/>').length / rows - 1 / rows;
+  for (const [name, size, move] of [['x', columns, 'rect'], ['y', rows, 'g']]) {
+    const numbers = [...themeCSS.matchAll(new RegExp(`\\.st:has\\(\\.cells ${move}:nth-child\\((\\d+)\\)[^{]*\\{--${name}:(\\d+)\\}`, 'g'))];
+    assert.deepEqual(numbers.map(([, child, value]) => child - value), Array(size).fill(1), name);
+  }
+  assert.equal(themeCSS.match(/\.cells rect:nth-child\(\d+\)\{x:/g).length, columns);
+  assert.equal(themeCSS.match(/\.cells g:nth-child\(\d+\)\{transform:/g).length, rows);
 });
 
-test('apps that cannot draw it show words for people first', () => {
-  assert.match(source, /^%% This app shows me as code\. Open this page in a browser/);
-  assert.match(label, /^<div class=no>I cannot feel your mouse today\./);
-  assert.match(source, /accTitle: Yomi.*\n\s+accDescr: The robot turns its head to your mouse\./);
+test('the corner of the diagram, the stage and the cells belong together, on a computer and on a phone', () => {
+  for (const [device, width, height] of [['hover', 846, 330], ['none', 360, 435]]) {
+    const rules = themeCSS.split(`@media(hover:${device}){`)[1];
+    assert.ok(rules.startsWith(`.corner{transform:translate(${width - 1}px,${height - 1}px)!important}`), device);
+    for (const part of ['.m foreignObject', '.st']) assert.ok(rules.includes(`${part}{width:${width}px;height:${height}px}`), `${device} ${part}`);
+    assert.ok(rules.includes(`.cells{transform:scale(${width / 846},${height / 330})}`), device);
+  }
 });
 
-test('the README gets a new Yomi only for a new owner, new hair or new code', () => {
-  const put = (readme, login, starCount) => putLiveYomi(readme, login, { ...story, starCount });
+test('every star is a hair here too, up to 100, and every color of the body has a rule', () => {
+  const hairs = (starCount) => drawLive({ ...story, starCount }).split("<path class='h").length - 1;
+  assert.deepEqual([0, 1, 7, 100, 900].map(hairs), [0, 1, 7, MOST_HAIRS_HERE, MOST_HAIRS_HERE]);
+  const colorsOf = (year) => [...drawLive({ ...withYear(year), starCount: 100 }).matchAll(/<path class='(\w+)'/g)].map(([, color]) => color);
+  for (const color of new Set([...colorsOf(quietYear), ...colorsOf(busyYear)])) assert.ok(themeCSS.includes(`.me .${color}{`), `no rule for ${color}`);
+});
+
+test('people who cannot see it, and apps that cannot draw it, get words', () => {
+  assert.ok(source.startsWith(`%% ${LIVE_WORDS.forApps}\n`));
+  assert.ok(label.startsWith(`<div class=no>${LIVE_WORDS.noStyle}</div>`));
+  assert.match(source, /accTitle: Yomi.*\n\s+accDescr: The robot sleeps until your mouse wakes it up\./);
+  const readAloud = [...label.matchAll(/<text class='say (\w+)'>/g)].map(([, state]) => state);
+  assert.deepEqual(readAloud, ['sleep', 'sleepOnPhone'], 'a screen reader must not read all states at once');
+});
+
+test('the README gets a new Yomi only for a new owner, new hair, a new month or new code', () => {
+  const put = (readme, login, starCount, year = days) => putLiveYomi(readme, login, { ...withYear(year), starCount });
   const first = put('Before\n<!-- Yomi of nobody -->\n<!-- end of Yomi -->\nAfter\n', 'ada', 3);
-  assert.match(first, /^Before\n<!-- Yomi of ada, hairs: 3, look: \w{7} -->\n```mermaid\n%% This app[\s\S]*```\n<!-- end of Yomi -->\nAfter\n$/);
-  assert.equal(put(first, 'ada', 3), first, 'nothing is new');
+  const [firstLine] = first.split('\n').slice(1);
+  assert.match(firstLine, /^<!-- Yomi of ada, hairs: 3, days until: 2026-12, look: \w{7} -->$/);
+  assert.equal(first, `Before\n${firstLine}\n\`\`\`mermaid\n${drawLive({ ...story, starCount: 3 })}\`\`\`\n<!-- end of Yomi -->\nAfter\n`);
+
+  const nextDay = [...days.slice(1), { ...days.at(-1), date: '2026-12-24', count: 5, level: 2 }];
+  const nextMonth = [...days.slice(1), { ...days.at(-1), date: '2027-01-01' }];
+  assert.equal(put(first, 'ada', 3, nextDay), first, 'one more day is not enough');
+  assert.match(put(first, 'ada', 3, nextMonth), /days until: 2027-01,/);
   assert.match(put(first, 'ada', 4), /<!-- Yomi of ada, hairs: 4,/);
   assert.match(put(first, 'grace', 3), /<!-- Yomi of grace, hairs: 3,/);
   assert.equal(put(first.replace(/look: \w+/, 'look: old'), 'ada', 3), first, 'new code');

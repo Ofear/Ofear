@@ -1,5 +1,4 @@
-// What the creature says. The browser picks the greeting in a language of the visitor.
-import { EYE_AND_HAND_COUNT } from './body.mjs';
+// Everything that the creature says. The browser picks the greeting in a language of the visitor.
 
 // The order is important. Chrome takes the first greeting in this list that matches ANY language of the visitor.
 // So a language comes before the languages that its speakers often know too: Vietnamese before French, English last.
@@ -74,17 +73,35 @@ export const languageCodes = (codes) => codes.split(',').flatMap(withCountries).
 // Safari 26 and older understands only a rule with one short code. Other browsers need the countries. So every text gets both rules.
 export const languageRules = (codes) => [...codes.split(','), languageCodes(codes)];
 
-// The story after the greeting. Every number in it comes from the real year, and every line must stay true for any year.
-export function storyLines({ dayCount, greenDayCount, device }) {
-  return [
-    greenLines(greenDayCount),
-    [`The other ${dayCount - EYE_AND_HAND_COUNT} days?`, 'My big head.'],
-    device === 'phone' ? ['You can touch me, too.', 'Look down.'] : ['I can feel', 'your mouse, too.', 'Look down.'],
-  ];
-}
+// The list of facts. "your" is about the visitor, and "my" tells that there is no trick.
+export const FACTS = {
+  languages: { label: 'your languages', unknown: 'one I do not know yet' },
+  screen: { label: 'your screen', dark: 'dark mode. Good taste.', light: 'light mode. My eyes!' },
+  computer: {
+    label: 'your computer', windows: 'Windows. Be strong.', mac: 'Mac. Fancy.', linux: 'Linux. One of us.', other: 'a mystery', apple: 'an iPhone or an iPad',
+  },
+  phone: { label: 'your phone', apple: 'iPhone', other: 'not an iPhone. Rebel.' },
+  browser: { label: 'your browser', chrome: 'Chromium, like everybody', firefox: 'Firefox. Respect.', safari: 'WebKit. Smooth.' },
+  scripts: { label: 'my scripts', none: 'none. GitHub blocks them.' },
+  server: { label: 'my server', none: 'none. I am a picture.' },
+};
 
-function greenLines(days) {
-  if (days === 0) return ['No green days yet.', 'I am awake anyway.'];
-  if (days < EYE_AND_HAND_COUNT) return [`${days} green day${days === 1 ? '' : 's'}`, `light${days === 1 ? 's' : ''} up my eyes.`];
-  return [`The ${EYE_AND_HAND_COUNT} brightest days`, 'are my eyes and hands.'];
-}
+// The end of the film. The live Yomi under the film sleeps too, and there the visitor can really wake it up.
+export const GOODBYE = ['I am sleepy now.', 'Wake me up', 'down there.'];
+
+// The live Yomi. Each state has a big line and a small line.
+export const LIVE_WORDS = {
+  sleep: ['Shh. I am asleep.', 'Wake me up with your mouse.'],
+  sleepOnPhone: ['Shh. I am asleep.', 'Tap here to wake me up.'],
+  awake: ['There you are.', 'I am a Mermaid diagram. Yes, really.'],
+  face: ['That tickles!', 'And I am only a diagram.'],
+  noStyle: 'I cannot feel your mouse today. GitHub changed how it draws diagrams.',
+  forApps: 'This app shows me as code. Open this page in a browser: there I can feel your mouse.',
+};
+
+// The big picture in its own tab.
+export const PLAY_WORDS = {
+  mouse: 'Move your mouse. Press me. Still no JavaScript.',
+  finger: 'Tap around me. Still no JavaScript.',
+  pressed: 'Hey! That tickles.',
+};

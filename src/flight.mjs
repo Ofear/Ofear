@@ -88,9 +88,9 @@ function leaveKeys(square, stage) {
 // A real blink: it shuts fast and opens slower. Each pair is [seconds after the start, height].
 const BLINK = [[0, 1], [0.035, 0.85], [0.07, 0.55], [0.1, 0.1], [0.14, 0.08], [0.17, 0.2], [0.22, 0.75], [0.3, 1]];
 
-// The two eye squares have their own story: blink, look around, jump into the dark, wait, rise to the face, and close.
+// The two eye squares have their own story: blink, jump into the dark, wait, rise to the face, and close.
 function eyeStoryKeys(square, stage) {
-  const { firstBlink, bothBlink, lookAround, jump, wait, blinkInTheDark, close } = EYES_WAKE;
+  const { firstBlink, bothBlink, jump, wait, blinkInTheDark, close } = EYES_WAKE;
   const { x: homeX, y: homeY } = square.home;
   const half = stage.tile / 2, big = 12.5 * stage.zoom;
   const box = (x, y, wide, tall = wide) => [x, y, wide, 0, 0, tall];
@@ -107,8 +107,6 @@ function eyeStoryKeys(square, stage) {
     [0, box(homeX, homeY, half)],
     ...(square.wakesFirst ? blinkAt(firstBlink, homeX, homeY, half) : []),
     ...blinkAt(bothBlink, homeX, homeY, half),
-    [lookAround, box(homeX, homeY, half)], [lookAround + 0.09, box(homeX - 4, homeY, half, half * 0.9)], [lookAround + 0.26, box(homeX - 4, homeY, half)],
-    [lookAround + 0.36, box(homeX + 4, homeY, half, half * 0.9)], [lookAround + 0.54, box(homeX + 4, homeY, half)],
     [jump, box(homeX, homeY, half)], [jump + 0.12, box(homeX, homeY + 2, half * 1.3, half * 0.6)],
     ...flying,
     [wait + 0.08, box(darkX, darkY, big * 1.16)], [wait + 0.18, box(darkX, darkY, big * 0.95)], [wait + 0.27, box(darkX, darkY, big)],

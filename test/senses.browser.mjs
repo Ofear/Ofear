@@ -7,23 +7,32 @@ import { drawLive } from '../src/draw-live.mjs';
 import { drawPlay } from '../src/draw-play.mjs';
 import { drawWake } from '../src/draw-wake.mjs';
 import { AWAKE } from '../src/film-wake.mjs';
+import { FACTS, GOODBYE, LIVE_WORDS } from '../src/words.mjs';
 import { story } from './story.mjs';
 
-const COMPUTER_WORDS = { win32: 'Windows. Be strong.', darwin: 'Mac. Fancy.', linux: 'Linux. One of us.' }[process.platform];
+const COMPUTER_WORDS = FACTS.computer[{ win32: 'windows', darwin: 'mac', linux: 'linux' }[process.platform]];
 
 const browsers = [
   {
     name: 'chromium', engine: chromium, launch: { channel: 'chromium', args: ['--accept-lang=fr-FR,fr,en'] },
-    browserWords: 'Chromium, like everybody', languages: ['français', 'English'],
+    browserWords: FACTS.browser.chrome, languages: ['français', 'English'],
   },
   {
     name: 'firefox', engine: firefox, launch: { firefoxUserPrefs: { 'intl.accept_languages': 'fr-FR,fr,en' } },
-    browserWords: 'Firefox. Respect.', languages: ['français', 'English'],
+    browserWords: FACTS.browser.firefox, languages: ['français', 'English'],
   },
-  { name: 'webkit', engine: webkit, launch: {}, page: { locale: 'fr-FR' }, browserWords: 'WebKit. Smooth.', languages: ['français'] },
+  { name: 'webkit', engine: webkit, launch: {}, page: { locale: 'fr-FR' }, browserWords: FACTS.browser.safari, languages: ['français'] },
 ];
 
 const addressOf = (svg) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+
+// The live Yomi without GitHub around it: its label and its CSS in an empty page.
+function liveAddress() {
+  const source = drawLive(story);
+  const { themeCSS } = JSON.parse(/%%\{init: (.*)\}%%/.exec(source)[1]);
+  const label = /A\["(.*)"\]:::m/.exec(source)[1];
+  return `data:text/html;charset=utf-8;base64,${Buffer.from(`<style>body{margin:0}${themeCSS}</style><div class="node m">${label}</div>`).toString('base64')}`;
+}
 
 // Runs in the browser. It asks "what is at this point?" for every word, so it finds only words that a person can see.
 // Reading the page is not enough: Firefox keeps every greeting that matches, and paints only the best one.
@@ -61,32 +70,58 @@ function edges() {
 }
 const bodiesOnStage = () => ['.flying', '.living'].filter((name) => getComputedStyle(document.querySelector(name)).visibility === 'visible');
 
+// Waits until every soft move has ended. A slow computer needs more time than a fast one.
+async function movesToEnd(page) {
+  await page.waitForTimeout(200);
+  await page.evaluate(async () => {
+    const moves = document.getAnimations().filter((animation) => animation instanceof CSSTransition);
+    await Promise.all(moves.map((move) => move.finished.catch(() => null)));
+  });
+}
+
+// Runs in the browser. The state of the live Yomi.
+function liveState() {
+  const styleOf = (part) => getComputedStyle(part);
+  const eyes = [...document.querySelectorAll('.lid')].map((part) => part.getBoundingClientRect());
+  const middle = (from, size) => eyes.reduce((sum, eye) => sum + eye[from] + eye[size] / 2, 0) / eyes.length;
+  const says = [...document.querySelectorAll('.say')].filter((text) => styleOf(text).display !== 'none' && styleOf(text).opacity === '1');
+  return {
+    says: says.map((text) => text.classList[1]).join(),
+    headIsVisible: styleOf(document.querySelector('.column')).opacity === '1',
+    headHeight: document.querySelector('.me').getBoundingClientRect().height,
+    eyesAreOpen: Math.max(...eyes.map(({ height }) => height)) > 25,
+    eyes: { x: middle('left', 'width'), y: middle('top', 'height') },
+  };
+}
+
 function testBrowser({ name, engine, launch, page: pageOptions, browserWords, languages }) {
   let browser;
   before(async () => { browser = await engine.launch(launch); });
   after(() => browser.close());
 
-  async function open(svg, options = {}) {
+  async function open(address, options = {}) {
     const page = await browser.newPage({ viewport: { width: 1200, height: 800 }, ...pageOptions, ...options });
-    await page.goto(addressOf(svg));
+    await page.goto(address);
+    // The gates before the words are fonts, and they need a moment.
+    await page.evaluate(async () => { document.documentElement.getBoundingClientRect(); await document.fonts.ready; });
     return page;
   }
   const facts = (screenWords) => [
-    'languages', ...languages, 'screen', screenWords, 'computer', COMPUTER_WORDS, 'browser', browserWords,
-    'javascript', 'none. I am a picture.', 'made of', 'Ofir Hadad’s last year',
+    FACTS.languages.label, ...languages, FACTS.screen.label, screenWords, FACTS.computer.label, COMPUTER_WORDS,
+    FACTS.browser.label, browserWords, FACTS.scripts.label, FACTS.scripts.none, FACTS.server.label, FACTS.server.none,
   ];
 
-  for (const [colorScheme, screenWords] of [['dark', 'dark mode. Good taste.'], ['light', 'light mode. My eyes!']]) {
+  for (const colorScheme of ['dark', 'light']) {
     test(`${name} says only true things in ${colorScheme} mode`, async () => {
-      const page = await open(drawWake({ ...story, still: true }), { colorScheme });
+      const page = await open(addressOf(drawWake({ ...story, still: true })), { colorScheme });
       const seen = await page.evaluate(visibleWords);
-      assert.deepEqual(seen.toSorted(), ['Bonjour.', 'Je te vois.', ...facts(screenWords)].toSorted());
+      assert.deepEqual(seen.toSorted(), ['Bonjour.', 'Je te vois.', ...facts(FACTS.screen[colorScheme])].toSorted());
     });
   }
 
   for (const shape of ['wide', 'phone']) {
     test(`${name}: the flying squares and the living body change places without a jump (${shape})`, async () => {
-      const page = await open(drawWake({ ...story, shape }));
+      const page = await open(addressOf(drawWake({ ...story, shape })));
       for (const second of [AWAKE.from, AWAKE.to]) {
         await page.evaluate(stopAt, second);
         const { flying, living } = await page.evaluate(edges);
@@ -97,16 +132,15 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, la
   }
 
   test(`${name}: the film shows one body and one group of words at a time`, async () => {
-    const page = await open(drawWake(story), { colorScheme: 'dark' });
+    const page = await open(addressOf(drawWake(story)), { colorScheme: 'dark' });
     const moments = [
       [1, '.flying', []],
       [4, '.flying', []],
       [7.8, '.living', ['Bonjour.', 'Je te vois.']],
-      [13.5, '.living', ['Bonjour.', 'Je te vois.', ...facts('dark mode. Good taste.')]],
-      [17, '.living', ['The 68 brightest days', 'are my eyes and hands.']],
-      [20, '.living', ['The other 300 days?', 'My big head.']],
-      [23.5, '.living', ['I can feel', 'your mouse, too.', 'Look down.']],
-      [27, '.flying', []],
+      [13, '.living', ['Bonjour.', 'Je te vois.', ...facts(FACTS.screen.dark)]],
+      [17, '.living', GOODBYE],
+      [21, '.flying', []],
+      [5 * 22.9 + 1, '.flying', []], // after the last time it rests as a graph
     ];
     for (const [second, body, words] of moments) {
       await page.evaluate(stopAt, second);
@@ -115,39 +149,43 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, la
     }
   });
 
-  test(`${name}: the live Yomi looks at the mouse, laughs when it is on the face, and feels a press`, async () => {
-    const page = await browser.newPage({ viewport: { width: 1000, height: 500 } });
-    await page.goto(livePage());
-    const look = async () => {
-      await page.waitForTimeout(700);
-      return page.evaluate(() => {
-        const middleOf = (names) => { const boxes = [...document.querySelectorAll(names)].map((part) => part.getBoundingClientRect()); return boxes.reduce((sum, box) => sum + box.left + box.width / 2, 0) / boxes.length; };
-        const words = [...document.querySelectorAll('.say')].filter((text) => getComputedStyle(text).display !== 'none' && getComputedStyle(text).opacity === '1').map((text) => text.firstChild.textContent);
-        return { eyes: middleOf('.lid'), headHeight: document.querySelector('.me').getBoundingClientRect().height, words };
-      });
-    };
-    const rest = await look();
-    await page.mouse.move(800, 60);
-    const right = await look();
-    await page.mouse.move(5, 200);
-    const left = await look();
-    assert.ok(right.eyes > rest.eyes + 40 && left.eyes < rest.eyes - 40, `the eyes: ${left.eyes} ${rest.eyes} ${right.eyes}`);
-    await page.mouse.move(250, 160);
-    const face = await look();
+  test(`${name}: the live Yomi sleeps, wakes up when the mouse comes, laughs on its face, feels a press, and sleeps again`, async () => {
+    const page = await open(liveAddress(), { viewport: { width: 1000, height: 500 } });
+    const look = async (x, y) => { if (x !== undefined) await page.mouse.move(x, y); await movesToEnd(page); return page.evaluate(liveState); };
+    const is = ({ says, headIsVisible, eyesAreOpen }) => ({ says, headIsVisible, eyesAreOpen });
+    const asleep = { says: 'sleep', headIsVisible: false, eyesAreOpen: false }, awake = { says: 'awake', headIsVisible: true, eyesAreOpen: true };
+    assert.deepEqual(is(await look()), asleep);
+    assert.deepEqual(is(await look(800, 160)), awake);
+    assert.deepEqual((await page.evaluate(visibleWords)).toSorted(), LIVE_WORDS.awake.toSorted());
+    const face = await look(250, 160);
+    assert.equal(face.says, 'face');
     await page.mouse.down();
-    const pressed = await look();
-    assert.ok(pressed.headHeight < face.headHeight * 0.92, 'a press makes the head flat');
-    assert.deepEqual([rest, right, left, face].map(({ words }) => words), [['Move your mouse.'], ['There you are.'], ['There you are.'], ['That tickles!']]);
+    assert.ok((await look()).headHeight < face.headHeight * 0.92, 'a press makes the head flat');
+    await page.mouse.up();
+    assert.deepEqual(is(await look(980, 480)), asleep);
+  });
+
+  test(`${name}: the live Yomi looks at the mouse in every direction, and laughs only when the mouse is on its face`, async () => {
+    const page = await open(liveAddress(), { viewport: { width: 1000, height: 500 } });
+    const look = async (x, y) => { await page.mouse.move(x, y); await movesToEnd(page); return page.evaluate(liveState); };
+    await look(420, 160);
+    const [up, down, left, right] = [await look(420, 10), await look(420, 320), await look(5, 160), await look(800, 160)];
+    assert.ok(up.eyes.y < down.eyes.y - 40, `up and down: ${up.eyes.y} ${down.eyes.y}`);
+    assert.ok(left.eyes.x < right.eyes.x - 80, `left and right: ${left.eyes.x} ${right.eyes.x}`);
+    const overTheHead = [await look(250, 10), await look(250, 160), await look(250, 325)].map(({ says }) => says);
+    assert.deepEqual(overTheHead, ['awake', 'face', 'awake'], 'above the head, on the face, under the head');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(await page.evaluate(() => document.getAnimations().length), 0, 'motion is off, but something moves');
   });
 
   test(`${name}: in the big picture the head follows the mouse and feels a press`, async () => {
-    const page = await open(drawPlay(story));
+    const page = await open(addressOf(drawPlay(story)));
     const pose = async () => {
-      await page.waitForTimeout(800);
+      await movesToEnd(page);
       return page.evaluate(() => {
         const numberOf = (selector, property) => Number.parseFloat(getComputedStyle(document.querySelector(selector)).getPropertyValue(property));
-        const words = ['.calm', '.pressed'].filter((name) => numberOf(name, 'opacity') === 1).join();
-        return { yaw: numberOf('#me', '--yaw'), tip: numberOf('#me', '--tip'), smile: numberOf('#me', '--smile'), words };
+        const words = ['.calm', '.pressed'].filter((part) => numberOf(part, 'opacity') === 1).join();
+        return { yaw: numberOf('#me', '--yaw'), tip: numberOf('#me', '--tip'), open: numberOf('#me', '--open'), smile: numberOf('#me', '--smile'), words };
       });
     };
     await page.mouse.move(1190, 400);
@@ -156,19 +194,11 @@ function testBrowser({ name, engine, launch, page: pageOptions, browserWords, la
     await page.mouse.move(10, 790);
     const leftDown = await pose();
     assert.ok(leftDown.yaw < -30 && leftDown.tip > 15, `left and down: ${JSON.stringify(leftDown)}`);
-    assert.deepEqual([leftDown.smile, leftDown.words], [0, '.calm']);
+    assert.deepEqual([leftDown.open, leftDown.smile, leftDown.words], [1, 0, '.calm']);
     await page.mouse.down();
     const pressed = await pose();
     assert.deepEqual([pressed.smile, pressed.words], [1, '.pressed']);
   });
-}
-
-// The live Yomi without GitHub around it: its label and its CSS in an empty page.
-function livePage() {
-  const source = drawLive(story);
-  const { themeCSS } = JSON.parse(/%%\{init: (.*)\}%%/.exec(source)[1]);
-  const label = /A\["(.*)"\]:::m/.exec(source)[1];
-  return `data:text/html;charset=utf-8;base64,${Buffer.from(`<style>body{margin:0}${themeCSS}</style><div class="node m">${label}</div>`).toString('base64')}`;
 }
 
 describe(`browsers on ${process.platform}`, { concurrency: true }, () => {

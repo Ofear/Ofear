@@ -9,16 +9,14 @@ const gitHubSends = (answer) => { globalThis.fetch = async () => ({ json: async 
 const answerWith = (user) => { const answer = readJson(); Object.assign(answer.data.user, user); return answer; };
 
 test('the numbers come from the answer of GitHub', () => {
-  const { year, owner, starCount } = readAnswer(readJson(), 'Ofear');
-  assert.deepEqual([year.total, year.days.length, owner, starCount], [492, 368, 'Ofir Hadad', 7]);
-  assert.deepEqual(year.days[0], { date: '2025-12-21', week: 0, weekday: 0, count: year.days[0].count, level: year.days[0].level });
+  const { year, starCount } = readAnswer(readJson());
+  assert.deepEqual([year.total, year.days.length, starCount], [492, 368, 7]);
   assert.equal(year.days.reduce((sum, day) => sum + day.count, 0), 492);
-  assert.ok(year.days.every(({ count, level }) => (count === 0) === (level === 0) && level >= 0 && level <= 4));
-});
-
-test('the name of the owner is the name on the profile, or the login', () => {
-  const ownerOf = (name) => readAnswer(answerWith({ name }), 'octocat').owner;
-  assert.deepEqual(['Ofir Hadad', ' Ada ', null, '', '  '].map(ownerOf), ['Ofir Hadad', 'Ada', 'octocat', 'octocat', 'octocat']);
+  const [first] = year.days;
+  assert.deepEqual([first.date, first.week, first.weekday], ['2025-12-21', 0, 0]);
+  const levelOf = (date) => year.days.find((day) => day.date === date).level;
+  assert.deepEqual([levelOf('2026-12-05'), levelOf('2025-12-23')], [4, 1], 'the brightest day and a normal day');
+  assert.ok(year.days.every(({ count, level }) => (count === 0) === (level === 0)));
 });
 
 test('a user with no profile repository has no stars, and that is fine', async () => {

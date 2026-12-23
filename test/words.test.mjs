@@ -1,35 +1,34 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { drawPlay } from '../src/draw-play.mjs';
 import { drawWake } from '../src/draw-wake.mjs';
 import { wordsBySystem } from '../src/senses.mjs';
-import { GREETINGS, LANGUAGES, languageCodes, storyLines } from '../src/words.mjs';
-import { SHAPES, days, story } from './story.mjs';
+import { FACTS, GOODBYE, GREETINGS, LANGUAGES, PLAY_WORDS, languageCodes } from '../src/words.mjs';
+import { SHAPES, story, withYear } from './story.mjs';
 
 const pictures = Object.fromEntries(SHAPES.map((shape) => [shape, drawWake({ ...story, shape })]));
 
-test('the story tells only true numbers', () => {
-  const text = (numbers) => storyLines({ dayCount: 368, greenDayCount: 68, device: 'computer', ...numbers }).flat().join(' ');
-  assert.equal(text({}), 'The 68 brightest days are my eyes and hands. The other 300 days? My big head. I can feel your mouse, too. Look down.');
-  assert.match(text({ greenDayCount: 200, dayCount: 371 }), /The 68 brightest days are my eyes and hands\. The other 303 days\?/);
-  assert.match(text({ greenDayCount: 67 }), /67 green days light up my eyes\./);
-  assert.match(text({ greenDayCount: 1 }), /1 green day lights up my eyes\./);
-  assert.match(text({ greenDayCount: 0 }), /No green days yet\./);
-  assert.match(text({ device: 'phone' }), /You can touch me, too\. Look down\.$/);
-});
-
-test('every layout shows the real numbers, and says what works on this device', () => {
-  for (const shape of SHAPES) {
-    for (const words of ['492 contributions in the last year', 'Ofir Hadad’s last year', 'The 68 brightest days', `The other ${days.length - 68} days?`]) {
-      assert.ok(pictures[shape].includes(`>${words}<`), `${shape}: ${words}`);
-    }
-  }
-  assert.deepEqual(SHAPES.map((shape) => pictures[shape].includes('>your mouse, too.<')), [true, false, true]);
-  assert.deepEqual(SHAPES.map((shape) => pictures[shape].includes('>You can touch me, too.<')), [false, true, false]);
+test('every layout has its own size and all of its words', () => {
   assert.deepEqual(SHAPES.map((shape) => /viewBox="0 0 (\d+)/.exec(pictures[shape])[1]), ['846', '390', '390']);
+  const { phone, computer, ...forAll } = FACTS;
+  for (const shape of SHAPES) {
+    const [machine, otherMachine] = shape === 'phone' ? [phone, computer] : [computer, phone];
+    const words = [...[...Object.values(forAll), machine].flatMap((row) => Object.values(row)), ...GOODBYE, '492 contributions in the last year'];
+    for (const word of words) assert.ok(pictures[shape].includes(`${word}<`), `${shape}: ${word}`);
+    assert.ok(!pictures[shape].includes(`>${otherMachine.label}<`), `${shape}: ${otherMachine.label}`);
+  }
 });
 
-test('a name with special letters cannot break the picture', () => {
-  assert.match(drawWake({ ...story, owner: '<b>&Co' }), />&lt;b>&amp;Co’s last year</);
+test('one contribution is not "1 contributions"', () => {
+  const { year } = withYear(story.year.days);
+  assert.match(drawWake({ ...story, year: { ...year, total: 1 } }), />1 contribution in the last year</);
+});
+
+test('the big picture has words for a mouse, for a finger and for a press', () => {
+  const svg = drawPlay(story);
+  for (const [name, state] of [['mouse', 'calm mouse'], ['finger', 'calm finger'], ['pressed', 'pressed']]) {
+    assert.match(svg, new RegExp(`<g class="${state}"><text [^>]*>${PLAY_WORDS[name]}</text></g>`));
+  }
 });
 
 test('every language has all words, and no language comes twice', () => {
@@ -68,6 +67,12 @@ test('a visitor gets the greeting in their own language', () => {
   assert.match(pictures.wide, /<g><text class="hello"[^>]*>Hello\.<.*<\/g><\/switch>/);
 });
 
+test('Safari tells the name of the language, or says that it does not know it', () => {
+  const [, names, last] = /<g class="safari"><switch>([\s\S]*?)<text class="green"[^>]*>([^<]*)<\/text><\/switch>/.exec(pictures.wide);
+  assert.match(names, /systemLanguage="ka"[^>]*>ქართული</);
+  assert.equal(last, FACTS.languages.unknown);
+});
+
 test('every computer sees exactly one word for its system', () => {
   const words = wordsBySystem({ windows: 'Windows', mac: 'Mac', linux: 'Linux', other: 'a mystery' });
   const isOpen = (word, fonts) => [...word.matchAll(/class="(if|not)-(\w+)"/g)].every(([, kind, system]) => fonts.includes(system) === (kind === 'if'));
@@ -80,4 +85,11 @@ test('every computer sees exactly one word for its system', () => {
   assert.deepEqual(seenWith('windows', 'mac', 'linux'), ['Windows']);
   assert.deepEqual(seenWith('windows', 'linux'), ['Windows']);
   assert.deepEqual(seenWith('mac', 'linux'), ['Mac']);
+});
+
+test('each system is known by its own fonts', () => {
+  const fontsOf = (system) => new RegExp(`font-family:open-${system};src:([^;]*)`).exec(pictures.wide)[1];
+  assert.match(fontsOf('windows'), /Segoe UI/);
+  assert.match(fontsOf('mac'), /Helvetica Neue/);
+  assert.match(fontsOf('linux'), /DejaVu Sans/);
 });

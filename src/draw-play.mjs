@@ -6,6 +6,7 @@ import { drawLiving, livingStyle } from './living.mjs';
 import { squaresOf } from './squares.mjs';
 import { STAGES } from './stage.mjs';
 import { drawLines, short } from './text.mjs';
+import { PLAY_WORDS } from './words.mjs';
 
 const WIDTH = 660, HEIGHT = 700;
 const stage = { ...STAGES.wide, width: WIDTH, height: HEIGHT, middle: { x: WIDTH / 2, y: 320 }, zoom: 1.66 };
@@ -59,10 +60,11 @@ export function drawPlay({ year, starCount = 0 }) {
   const allFields = fields();
   const { percent, play } = clockOf(5.4);
   const { middle, zoom } = stage;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img">
+  // An iPhone sends a tap only to a thing that can get the focus, so the picture has a tabindex.
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" tabindex="-1">
 <title>Move your mouse and the creature follows it. Press and it laughs. There is no JavaScript in this picture.</title>
 <style><![CDATA[${COLOR_STYLE}
-:root{background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+:root{background:#fff;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 @media (prefers-color-scheme:dark){:root{background:#0d1117}}
 ${livingStyle(stage)}
 .field{fill:transparent}
@@ -82,9 +84,9 @@ ${allFields.map(drawField).join('')}
 <ellipse class="shadow" cx="${middle.x}" cy="${short(middle.y + 126 * zoom)}" rx="${short(84 * zoom)}" ry="13" pointer-events="none"/>
 ${drawLiving(squaresOf(year.days, stage), starCount)}
 <g pointer-events="none">
-<g class="calm mouse">${say('Move your mouse. Press me. Still no JavaScript.', 25)}</g>
-<g class="calm finger">${say('Tap around me. Still no JavaScript.', 33)}</g>
-<g class="pressed">${say('Hey! Nobody ever touched me before.', 30, 'green')}</g>
+<g class="calm mouse">${say(PLAY_WORDS.mouse, 25)}</g>
+<g class="calm finger">${say(PLAY_WORDS.finger, 33)}</g>
+<g class="pressed">${say(PLAY_WORDS.pressed, 34, 'green')}</g>
 </g>
 </svg>
 `;

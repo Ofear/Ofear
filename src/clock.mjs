@@ -1,8 +1,12 @@
 // All CSS that depends on time. Every film has one clock, and everything in the film repeats with it.
 
+// A film plays for about two minutes. Then it rests, so an open page does not use the battery for hours.
+const PLAY_SECONDS = 120;
+
 export function clockOf(seconds) {
   const percent = (second) => `${Number(((100 * second) / seconds).toFixed(3))}%`;
-  const play = (name) => `animation:${name} ${seconds}s linear infinite`;
+  const often = `${seconds}s linear ${Math.max(1, Math.round(PLAY_SECONDS / seconds))} forwards`;
+  const play = (name) => `animation:${name} ${often}`;
 
   // How clear a thing is over time: 0 is not visible, 1 is fully visible. Each key is [second, opacity].
   const opacity = (name, keys) => {
@@ -26,7 +30,7 @@ export function clockOf(seconds) {
   };
 
   return {
-    seconds, percent, play, opacity, appear,
+    seconds, often, percent, play, opacity, appear,
     showOnly: (name, { from, to }) => change(name, from, to, 'hidden', 'visible'),
     hideOnly: (name, { from, to }) => change(name, from, to, 'visible', 'hidden'),
   };

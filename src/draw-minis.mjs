@@ -175,7 +175,7 @@ function think() {
     [0, lookRight], [1.4, lookRight], [1.8, lookLeft], [3, lookLeft], [3.4, lookUp], [3.95, lookUp], [4.1, surprise], [5.4, moveTo(0, 0)], [6, lookRight],
   ];
   const style = `${dotStyle.join('\n')}
-.dots{animation:${clock.seconds}s linear infinite}
+.dots{animation:${clock.often}}
 ${keyframes(clock, 'idea', ideaSteps)}.idea{opacity:0;${FROM_MIDDLE}${clock.play('idea')}}
 ${keyframes(clock, 'look', lookSteps)}.look{transform:translate(4px,-6px);transform-origin:75px 58px;${clock.play('look')}}
 ${blinkStyle(clock, [2.4, 4.9])}`;

@@ -1,7 +1,7 @@
-// The words next to the body: the greeting and the list of facts about the visitor.
+// The words next to the body: the greeting and the list of facts.
 import { wordsByLanguage, wordsByRule, wordsBySystem } from './senses.mjs';
-import { escapeXml, textTag } from './text.mjs';
-import { FALLBACK_GREETING, GREETINGS, LANGUAGES, languageCodes, languageRules } from './words.mjs';
+import { textTag } from './text.mjs';
+import { FACTS, FALLBACK_GREETING, GREETINGS, LANGUAGES, languageCodes, languageRules } from './words.mjs';
 
 // The browser shows only the first child of <switch> whose language the visitor reads.
 // The last child has no language rule, so it is for everybody else.
@@ -24,9 +24,10 @@ export function drawGreetings({ text, hello, see }) {
 // Chrome and Firefox tell all languages of the visitor, so there the names stand in one line. Safari tells only one language.
 function drawLanguages({ valueX, y, size }, pictureWidth) {
   const drawName = (name, languageRule = '') => `<text class="green" x="${valueX}" y="${y}"${languageRule}>${name}</text>`;
-  const unknown = drawName('one I do not know yet');
+  const unknown = drawName(FACTS.languages.unknown);
   const names = wordsByLanguage(LANGUAGES.map(({ codes, name }) => ({ codes: languageCodes(codes), word: name })));
   const allCodes = LANGUAGES.map(({ codes }) => languageCodes(codes)).join(',');
+  // A long list fades out at the edge of the picture.
   return `<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="${pictureWidth - 80}" x2="${pictureWidth - 4}">`
     + '<stop stop-color="var(--green)"/><stop offset="1" stop-color="var(--green)" stop-opacity="0"/></linearGradient>'
     + `<g class="fact0" font-size="${size}" font-weight="600">`
@@ -35,26 +36,25 @@ function drawLanguages({ valueX, y, size }, pictureWidth) {
     + `<g class="safari">${firstMatch(LANGUAGES, ({ name }, languageRule) => drawName(name, languageRule), unknown)}</g></g>`;
 }
 
-const COMPUTERS = { windows: 'Windows. Be strong.', mac: 'Mac. Fancy.', linux: 'Linux. One of us.', other: 'a mystery' };
-
 function machineRow(device) {
-  if (device === 'phone') return ['phone', [wordsByRule({ 'apple-touch': 'iPhone', 'not-apple-touch': 'not an iPhone. Rebel.' })]];
-  const computers = wordsBySystem(COMPUTERS).map((word) => `<tspan class="not-apple-touch">${word}</tspan>`);
-  return ['computer', [...computers, '<tspan class="apple-touch">an iPhone or an iPad</tspan>']];
+  const { phone, computer } = FACTS;
+  if (device === 'phone') return [phone.label, [wordsByRule({ 'apple-touch': phone.apple, 'not-apple-touch': phone.other })]];
+  const words = wordsBySystem(computer).map((word) => `<tspan class="not-apple-touch">${word}</tspan>`);
+  return [computer.label, [...words, `<tspan class="apple-touch">${computer.apple}</tspan>`]];
 }
 
-export function drawFacts({ facts, device, width }, owner) {
+export function drawFacts({ facts, device, width }) {
   const { labelX, valueX, y, step, size } = facts;
-  // Each row is: the label, the possible words, and the color of the words. A long name fades out at the edge of the picture.
+  const { languages, screen, browser, scripts, server } = FACTS;
   const rows = [
-    ['languages', []],
-    ['screen', [wordsByRule({ dark: 'dark mode. Good taste.', light: 'light mode. My eyes!' })]],
+    [languages.label, []],
+    [screen.label, [wordsByRule({ dark: screen.dark, light: screen.light })]],
     machineRow(device),
-    ['browser', [wordsByRule({ chrome: 'Chromium, like everybody', firefox: 'Firefox. Respect.', safari: 'WebKit. Smooth.' })]],
-    ['javascript', ['none. I am a picture.']],
-    ['made of', [`${escapeXml(owner)}’s last year`], 'fading'],
+    [browser.label, [wordsByRule({ chrome: browser.chrome, firefox: browser.firefox, safari: browser.safari })]],
+    [scripts.label, [scripts.none]],
+    [server.label, [server.none]],
   ];
-  const drawRow = ([label, values, color = 'green'], i) => textTag(`fact${i} soft`, labelX, y + i * step, { size }, label)
-    + values.map((value) => textTag(`fact${i} ${color} gated`, valueX, y + i * step, { size, weight: 600, more: 'xml:space="preserve"' }, value)).join('');
+  const drawRow = ([label, values], i) => textTag(`fact${i} soft`, labelX, y + i * step, { size }, label)
+    + values.map((value) => textTag(`fact${i} green gated`, valueX, y + i * step, { size, weight: 600, more: 'xml:space="preserve"' }, value)).join('');
   return `${rows.map(drawRow).join('\n')}\n${drawLanguages(facts, width)}`;
 }

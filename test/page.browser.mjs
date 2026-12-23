@@ -1,9 +1,12 @@
 // Opens the real page on GitHub and checks that it still works. GitHub can change how it draws pictures and diagrams.
 // Use: npm install --no-save playwright && npx playwright install && node test/page.browser.mjs <user>
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 import { chromium, firefox, webkit } from 'playwright';
 
+// The owner can take the live Yomi out of the README. Then there is nothing to check.
+const hasLiveYomi = readFileSync(new URL('../README.md', import.meta.url), 'utf8').includes('<!-- Yomi of');
 const user = process.argv[2] ?? process.env.GITHUB_REPOSITORY_OWNER ?? 'Ofear';
 
 function testPage(engine, launch) {
@@ -23,7 +26,7 @@ function testPage(engine, launch) {
     assert.deepEqual(missing, []);
   });
 
-  test('the live Yomi looks at the mouse', async () => {
+  test('the live Yomi wakes up and looks at the mouse', { skip: !hasLiveYomi }, async () => {
     const diagram = await page.waitForSelector('.profile-readme iframe[src*="mermaid"]');
     await diagram.scrollIntoViewIfNeeded();
     const frame = await diagram.contentFrame();
