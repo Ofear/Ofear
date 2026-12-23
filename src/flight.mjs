@@ -1,14 +1,12 @@
 // The flight: every square leaves the graph, turns around the body like a storm, and finds its place.
 // The 3D math of one square is here too, because a square must land exactly where the body will be.
 import { TILE, eyePatch, radians } from './body.mjs';
-import { EYES_WAKE, FILM_SECONDS, LEAVE, POSE_AT_LANDING, POSE_AT_SLEEP, RETURN } from './acting.mjs';
+import { EYES_WAKE, LEAVE, POSE_AT_LANDING, POSE_AT_SLEEP, RETURN, wakeFilm } from './film-wake.mjs';
+import { short } from './text.mjs';
 
 const HALF = TILE / 2;
 const between = (from, to, share) => from + (to - from) * share;
 const limit = (value, low, high) => Math.min(high, Math.max(low, value));
-
-// The same number for the same square every night. The picture changes only when the data changes.
-export const scatter = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
 // A CSS-like easing curve. It gives the share of the way (0 to 1) for a share of the time (0 to 1).
 function bezier(x1, y1, x2, y2) {
@@ -119,9 +117,15 @@ function eyeStoryKeys(square, stage) {
 }
 
 // All moments of one square, from second 0 to the end of the film.
-export function keysOfSquare(square, stage) {
+function keysOfSquare(square, stage) {
   const leave = square.isEyeStart ? eyeStoryKeys(square, stage) : leaveKeys(square, stage);
-  return [...leave, ...goHomeKeys(square, stage), [FILM_SECONDS, shapeInGraph(square, stage)]];
+  return [...leave, ...goHomeKeys(square, stage), [wakeFilm.seconds, shapeInGraph(square, stage)]];
 }
 
-export const matrixOf = ([x, y, ...halves]) => [...halves.map((value) => value / HALF), x, y];
+const matrixOf = ([x, y, ...halves]) => `matrix(${halves.map((value) => short(value / HALF, 2)).join(',')},${short(x)},${short(y)})`;
+
+export function drawFlight(squares, stage, { percent }) {
+  const rules = squares.map((square, i) => `@keyframes s${i}{${keysOfSquare(square, stage).map(([second, shape]) => `${percent(second)}{transform:${matrixOf(shape)}}`).join('')}}`);
+  const rects = squares.map(({ home, colorName }, i) => `<rect x="-5.5" y="-5.5" width="11" height="11" rx="1.8" transform="translate(${short(home.x)} ${short(home.y)})" style="animation-name:s${i},${colorName}"/>`);
+  return { style: rules.join('\n'), svg: `<g class="flying">${rects.join('\n')}</g>` };
+}

@@ -1,8 +1,7 @@
 // The living body. The browser of the visitor turns it with CSS sin() and cos(), so every move is smooth.
 import { EYE_TOP, eyePatch, patchOnHead } from './body.mjs';
-import { FILM_SECONDS, STILL_POSE, blinks, hands, tracks } from './acting.mjs';
 import { drawHair } from './hair.mjs';
-import { percent, short } from './text.mjs';
+import { short } from './text.mjs';
 
 const EASING = {
   hold: 'linear', soft: 'cubic-bezier(.45,0,.2,1)', snap: 'cubic-bezier(.3,1.5,.5,1)',
@@ -10,41 +9,49 @@ const EASING = {
 };
 const CORNER = 3;
 
-const handTrack = (side, column) => hands[side].map((key) => [key[0], key[column], 'soft']);
-const moving = {
-  yaw: ['deg', tracks.yaw], tip: ['deg', tracks.tip],
-  'look-x': ['', tracks.lookX], 'look-y': ['', tracks.lookY], open: ['', tracks.open], blink: ['', [[0, 1, 'hold'], ...blinks]],
-  smile: ['', tracks.smile], float: ['', tracks.float], stretch: ['', tracks.stretch],
-  'left-x': ['', handTrack('left', 1)], 'left-y': ['', handTrack('left', 2)], 'left-turn': ['deg', handTrack('left', 3)],
-  'right-x': ['', handTrack('right', 1)], 'right-y': ['', handTrack('right', 2)], 'right-turn': ['deg', handTrack('right', 3)],
+// The numbers that move the body, with their CSS names. "deg" marks the angles.
+const UNITS = {
+  yaw: 'deg', tip: 'deg', 'look-x': '', 'look-y': '', open: '', blink: '', smile: '', float: '', stretch: '', near: '',
+  'left-x': '', 'left-y': '', 'left-turn': 'deg', 'right-x': '', 'right-y': '', 'right-turn': 'deg',
 };
 
-function stillRules() {
-  const { left, right, lookX, lookY, yaw, tip, ...rest } = STILL_POSE;
-  const values = {
-    ...rest, yaw: `${yaw}deg`, tip: `${tip}deg`, 'look-x': lookX, 'look-y': lookY,
-    'left-x': left[0], 'left-y': left[1], 'left-turn': `${left[2]}deg`, 'right-x': right[0], 'right-y': right[1], 'right-turn': `${right[2]}deg`,
+const blinkKeys = (seconds) => [[0, 1, 'hold'], ...seconds.flatMap((second) => [[second, 1, 'in'], [second + 0.08, 0.08, 'out'], [second + 0.24, 1, 'hold']])];
+const handKeys = (keys, column) => keys.map((key) => [key[0], key[column], 'soft']);
+
+function keysOfFilm({ tracks, hands, blinkSeconds }) {
+  return {
+    yaw: tracks.yaw, tip: tracks.tip, 'look-x': tracks.lookX, 'look-y': tracks.lookY, open: tracks.open, blink: blinkKeys(blinkSeconds),
+    smile: tracks.smile, float: tracks.float, stretch: tracks.stretch, near: tracks.near ?? [[0, 1, 'hold']],
+    'left-x': handKeys(hands.left, 1), 'left-y': handKeys(hands.left, 2), 'left-turn': handKeys(hands.left, 3),
+    'right-x': handKeys(hands.right, 1), 'right-y': handKeys(hands.right, 2), 'right-turn': handKeys(hands.right, 3),
   };
-  return `#me{${Object.entries(values).map(([name, value]) => `--${name}:${value}`).join(';')}}`;
 }
 
-function filmRules() {
-  const keyframes = Object.entries(moving).map(([name, [unit, keys]]) => {
-    const steps = keys.map(([second, value, move]) => `${percent(second)}{--${name}:${short(value, 3)}${unit};animation-timing-function:${EASING[move]}}`);
-    return `@keyframes ${name}{${steps.join('')}100%{--${name}:${short(keys.at(-1)[1], 3)}${unit}}}`;
+export function moveByFilm(film, clock) {
+  const keyframes = Object.entries(keysOfFilm(film)).map(([name, keys]) => {
+    const steps = keys.map(([second, value, move]) => `${clock.percent(second)}{--${name}:${short(value, 3)}${UNITS[name]};animation-timing-function:${EASING[move]}}`);
+    return `@keyframes ${name}{${steps.join('')}100%{--${name}:${short(keys.at(-1)[1], 3)}${UNITS[name]}}}`;
   });
-  return `${keyframes.join('\n')}\n#me{animation:${Object.keys(moving).map((name) => `${name} ${FILM_SECONDS}s linear infinite`).join(',')}}`;
+  return `${keyframes.join('\n')}\n#me{animation:${Object.keys(UNITS).map((name) => `${name} ${clock.seconds}s linear infinite`).join(',')}}`;
 }
 
-const property = (kind, start) => (name) => `@property --${name}{syntax:"<${kind}>";inherits:true;initial-value:${start}}`;
+export function holdPose({ lookX, lookY, left, right, ...pose }) {
+  const values = {
+    ...pose, 'look-x': lookX, 'look-y': lookY,
+    'left-x': left[0], 'left-y': left[1], 'left-turn': left[2], 'right-x': right[0], 'right-y': right[1], 'right-turn': right[2],
+  };
+  return `#me{${Object.entries(values).map(([name, value]) => `--${name}:${value}${UNITS[name]}`).join(';')}}`;
+}
 
-export function livingStyle({ middle, zoom }, still) {
-  const angles = Object.keys(moving).filter((name) => moving[name][0] === 'deg');
-  const numbers = Object.keys(moving).filter((name) => moving[name][0] === '');
-  return `${[...angles.map(property('angle', '0deg')), ...[...numbers, 'cy', 'sy', 'cp', 'sp', 'C', 'S'].map(property('number', '0'))].join('\n')}
-${still ? stillRules() : filmRules()}
+export function livingStyle({ middle, zoom }) {
+  const property = (name, kind, start) => `@property --${name}{syntax:"<${kind}>";inherits:true;initial-value:${start}}`;
+  const properties = [
+    ...Object.entries(UNITS).map(([name, unit]) => (unit === 'deg' ? property(name, 'angle', '0deg') : property(name, 'number', '0'))),
+    ...['cy', 'sy', 'cp', 'sp', 'C', 'S'].map((name) => property(name, 'number', '0')),
+  ];
+  return `${properties.join('\n')}
 #me{--cy:cos(var(--yaw));--sy:sin(var(--yaw));--cp:cos(var(--tip));--sp:sin(-1*var(--tip));
-transform:translate(${middle.x}px,calc(1px*(${middle.y} + ${zoom}*var(--float)))) scale(calc(${zoom}*(2 - var(--stretch))),calc(${zoom}*var(--stretch)))}
+transform:translate(${middle.x}px,calc(1px*(${middle.y} + ${zoom}*var(--float)))) scale(calc(${zoom}*var(--near)*(2 - var(--stretch))),calc(${zoom}*var(--near)*var(--stretch)))}
 .column{--C:cos(var(--f) + var(--yaw));--S:sin(var(--f) + var(--yaw))}
 .plate{transform:matrix(calc(var(--C) + var(--g)*var(--S)),calc((var(--S) - var(--g)*var(--C))*var(--sp)),calc(var(--i)*var(--S)),calc(var(--cp) - var(--i)*var(--C)*var(--sp)),calc(var(--j)*var(--S)),calc(-1*var(--j)*var(--C)*var(--sp)))}
 .look{transform:translate(calc(1px*var(--look-x)),calc(1px*var(--look-y))) scale(calc(1.14 - .14*var(--blink)),1)}
@@ -79,7 +86,7 @@ function drawGlassBack(inPlate) {
   const top = Math.min(...glass.map(({ y, halfHeight }) => y - halfHeight)), bottom = Math.max(...glass.map(({ y, halfHeight }) => y + halfHeight));
   const { halfWidth, plate } = glass[0];
   const width = 2 * halfWidth + plate.gapRight + 0.4, height = bottom - top + plate.gapDown + 0.4;
-  return `<path class="back" d="M${short(-halfWidth)} ${short(top)}h${short(width)}v${short(height)}h${short(-width)}z"/>`;
+  return `<path class="back" stroke="none" d="M${short(-halfWidth)} ${short(top)}h${short(width)}v${short(height)}h${short(-width)}z"/>`;
 }
 
 function drawHead(squares) {
@@ -106,7 +113,7 @@ export function drawLiving(squares, people) {
   return `<g id="me" stroke-width="${CORNER}" stroke-linejoin="round">
 ${drawHair(people, pick('head').map(({ place }) => place))}
 ${drawHead(pick('head'))}
-<path class="shine" style="${turnedPatch(patchOnHead(-19, -25, 1.02), 0.65)}" fill="var(--shine)" d="M-40 5Q-6-9 38-3Q-4-5-34 11Q-39 11-40 5z"/>
+<path class="shine" style="${turnedPatch(patchOnHead(-19, -25, 1.02), 0.65)}" stroke="none" d="M-40 5Q-6-9 38-3Q-4-5-34 11Q-39 11-40 5z"/>
 ${drawEye(face, -1)}
 ${drawEye(face, 1)}
 ${drawHand(hand, -1)}${drawHand(hand, 1)}

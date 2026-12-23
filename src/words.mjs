@@ -46,16 +46,17 @@ const COUNTRIES = {
 };
 export const languageCodes = (codes) => codes.split(',').flatMap((code) => [code, ...(COUNTRIES[code] ?? '').split(' ').filter(Boolean).map((country) => `${code}-${country}`)]).join(',');
 
-export function storyLines({ dayCount, greenDayCount, starCount }) {
+// The story after the greeting. Every number in it comes from the real year.
+export function storyLines({ owner, dayCount, greenDayCount, starCount }) {
   const count = (number, word) => `${number} ${word}${number === 1 ? '' : 's'}`;
   const hair = starCount === 0
     ? ['I have no hair yet.', 'One star on GitHub', 'grows one hair.']
     : [`${count(starCount, 'star')}, ${count(starCount, 'hair')}.`, 'Give me a star and', 'I grow one more.'];
   return [
-    ['I am made of', `Ofir’s last ${dayCount} days.`],
+    ['I am Yomi.', `I am made of ${owner}’s`, `last ${dayCount} days.`],
     [`The ${greenDayCount} green days are`, 'my eyes and my hands.'],
-    ['He gives', 'computers senses.'],
+    [`${owner} gives`, 'computers senses.'],
     hair,
-    ['Now scroll down.', 'He built more like me.'],
+    ['Now scroll down.', `${owner} built more`, 'like me.'],
   ];
 }

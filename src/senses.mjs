@@ -1,0 +1,46 @@
+// How a picture with no JavaScript can know something about its visitor.
+// All of it happens in the browser of the visitor. Nothing is sent anywhere.
+import { readFileSync } from 'node:fs';
+
+const readFont = (name) => readFileSync(new URL(`../assets/${name}.woff2`, import.meta.url)).toString('base64');
+
+// Each browser knows one CSS rule that the others do not know.
+const BROWSER_STYLE = `.dark,.firefox,.safari,.apple-touch{display:none}
+@media (prefers-color-scheme:dark){.dark{display:inline}.light{display:none}}
+@supports (-moz-orient:inline){.firefox{display:inline}.chrome{display:none}}
+@supports (background:-webkit-named-image(i)) or (font:-apple-system-body){.safari{display:inline}.chrome{display:none}}
+@supports (-webkit-touch-callout:none){.apple-touch{display:inline}.not-apple-touch{display:none}}`;
+
+// The fonts of a computer tell its system. A space has no ink, so spaces work as gates before a word.
+// An open gate is a space with no width. A shut gate is a very wide space: it pushes the word out of the picture.
+const SYSTEM_FONTS = {
+  windows: ['Segoe UI', 'Segoe UI Semibold', 'Segoe UI Bold'],
+  mac: ['Helvetica Neue', 'HelveticaNeue', 'HelveticaNeue-Bold', 'Geneva'],
+  linux: ['Noto Sans', 'NotoSans-Regular', 'Ubuntu', 'Ubuntu Sans', 'Cantarell', 'Cantarell Regular', 'Adwaita Sans', 'DejaVu Sans', 'DejaVuSans', 'Liberation Sans', 'LiberationSans', 'FreeSans', 'Droid Sans'],
+};
+
+function systemStyle() {
+  const computerFont = (name, fonts, size) => `@font-face{font-family:${name};src:${fonts.map((font) => `local("${font}")`).join(',')};size-adjust:${size}}`;
+  const ownFont = (name) => `@font-face{font-family:${name};src:url(data:font/woff2;base64,${readFont(name)})}`;
+  const systems = Object.entries(SYSTEM_FONTS);
+  return `${systems.map(([system, fonts]) => computerFont(`open-${system}`, fonts, '0%') + computerFont(`shut-${system}`, fonts, '40000%')).join('\n')}
+${ownFont('wide-space')}
+${ownFont('no-space')}
+.gated{white-space:pre}
+${systems.map(([system]) => `.if-${system}{font-family:open-${system},wide-space}.not-${system}{font-family:shut-${system},no-space}`).join('')}`;
+}
+
+export const senseStyle = () => `${BROWSER_STYLE}\n${systemStyle()}`;
+
+const gate = (rule) => `<tspan class="${rule}"> </tspan>`;
+
+// Four words on the same place. Only the word of the visitor's system stays in the picture.
+export const wordsBySystem = ({ windows, mac, linux, other }) => [
+  gate('if-windows') + windows,
+  gate('not-windows') + gate('if-mac') + mac,
+  gate('not-windows') + gate('not-mac') + gate('if-linux') + linux,
+  gate('not-windows') + gate('not-mac') + gate('not-linux') + other,
+];
+
+// Several words in one place. The class rules above show only one of them.
+export const wordsByRule = (words) => Object.entries(words).map(([rule, word]) => `<tspan class="${rule}">${word}</tspan>`).join('');
