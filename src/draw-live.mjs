@@ -12,7 +12,7 @@ export const MOST_HAIRS_HERE = 100;
 const COMPUTER = { width: 846, height: 330, middle: { x: 250, y: 162 }, zoom: 1.2, words: { x: 512, y: 104, title: 30, text: 16 } };
 const PHONE = { width: 360, height: 435, middle: { x: 180, y: 216 }, zoom: 1, words: { x: 8, y: 30, title: 26, text: 14.5 } };
 // The stage is full of invisible cells. The cell under the mouse gives the numbers --x (its column) and --y (its row).
-const COLUMNS = 47, ROWS = 15;
+const COLUMNS = 30, ROWS = 11;
 const CELL = { width: COMPUTER.width / COLUMNS, height: COMPUTER.height / ROWS };
 
 const WORDS = {
